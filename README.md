@@ -42,7 +42,7 @@ Ask natural-language questions about a public GitHub repository and get answers 
 
 ## Local Setup (Phase 1)
 
-1. Copy `.env.example` to `.env` and set at least `APP_ENV=dev`, `APP_BASE_URL=http://localhost:8000`, and `DATABASE_URL=postgresql://rag:rag_dev_password@localhost:5432/rag` (do not commit `.env`).
+1. Copy `.env.example` to `.env` and set at least `APP_ENV=dev`, `APP_BASE_URL=http://localhost:8000`, and `DATABASE_URL=postgresql://rag:rag_dev_password@localhost:5433/rag` (do not commit `.env`).
 2. Start Postgres + pgvector, API, and placeholder worker with Docker Compose:
    ```powershell
    docker compose up --build

@@ -13,6 +13,8 @@ from app.core.config import Settings, load_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import reset_request_id, set_request_id
+from app.db.readiness import check_database_readiness, verify_startup_embedding_dimension
+from app.db.session import create_db_engine, create_session_factory
 
 logger = logging.getLogger(__name__)
 _MAX_INCOMING_REQUEST_ID_LENGTH = 64
@@ -32,10 +34,16 @@ def create_app(
 ) -> FastAPI:
     """Build and configure the FastAPI application.
 
-    Validates settings on startup so invalid or missing configuration fails fast.
+    Validates settings and embedding dimension compatibility at startup.
     """
     resolved_settings = settings or load_settings(env_file=Path(".env"))
     configure_logging(resolved_settings.log_level)
+
+    engine = create_db_engine(resolved_settings.database_url)
+    verify_startup_embedding_dimension(engine, resolved_settings.embedding_dim)
+    effective_readiness_check = readiness_check or (
+        lambda: check_database_readiness(engine, resolved_settings.embedding_dim)
+    )
 
     docs_url = "/docs" if resolved_settings.enable_api_docs else None
     redoc_url = "/redoc" if resolved_settings.enable_api_docs else None
@@ -49,6 +57,8 @@ def create_app(
         openapi_url=openapi_url,
     )
     app.state.settings = resolved_settings
+    app.state.db_engine = engine
+    app.state.session_factory = create_session_factory(engine)
 
     @app.middleware("http")
     async def request_context_middleware(
@@ -77,5 +87,5 @@ def create_app(
             reset_request_id(token)
 
     register_exception_handlers(app)
-    app.include_router(build_health_router(readiness_check=readiness_check))
+    app.include_router(build_health_router(readiness_check=effective_readiness_check))
     return app
