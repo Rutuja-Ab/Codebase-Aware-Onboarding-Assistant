@@ -1,0 +1,70 @@
+# DECISIONS
+
+Append-only log. Newest entries at the bottom of each section. Owner: Rutu.
+
+---
+
+## 2026-12-10: Bulk approval of pending decisions
+
+The owner approved **all proposed defaults** in these tables. Their "Proposed" status in the source documents is superseded by this file:
+
+| Group | Source | Status |
+|---|---|---|
+| D1–D11 | PRD.md §0 | Approved (D1 Python+FastAPI, D2 Python+C++, D3–D4, D6–D11 as listed; **D5 resolved below**) |
+| AD-1 to AD-9 | ARCHITECTURE.md §18 | Approved as proposed. AD-2 (React + TypeScript) confirmed by the owner, who will learn it. AD-5 (single VM + compose) is approved as a default and **revisited at Phase 24**. |
+| DB-1 to DB-11 | DATABASE.md §15 | Approved as proposed. **DB-11 resolved:** the chunk inspector is readable on the sample repo by anyone. |
+| API-1 to API-11 | API.md §17 | Approved as proposed. **API-11 resolved** (follows DB-11). |
+
+---
+
+## 2026-12-10: D5 resolved (providers)
+
+| Item | Decision |
+|---|---|
+| Provider | Google Gemini API through one Google AI Studio key (free tier for development) |
+| Embeddings | `gemini-embedding-001`, output dimension **768** (the model supports reduced dimensions; 768 is one of its recommended sizes). **`EMBEDDING_DIM=768`.** |
+| LLM | A current Gemini "Flash"-class model, chosen at Phase 9. Exact model name recorded in the README and in every eval report. |
+| Verify on the day | Model availability, free-tier rate limits, and terms change. Confirm them when creating the key. If the embedding model is replaced, choose its successor and keep 768 dimensions if supported. If not, update `EMBEDDING_DIM` **before** Phase 2 migrations. |
+| Chunk size | The embedding model has a 2,048-token input limit. Keep `CHUNK_MAX_TOKENS` well below it (default 512). |
+| Privacy caveat | Free-tier usage may be used by the provider to improve its products. Only **public repository text and the user's questions** are sent. The UI disclosure required by NFR-12 must say so. Never send anything private. |
+| Interfaces | Unchanged. Everything stays behind `LLMClient` and `EmbeddingClient` (NFR-17), so switching providers later is a config and adapter change. |
+
+---
+
+## 2026-12-10: Environment and scope
+
+- Development machine: **Windows**. Docker is **not installed yet**: install Docker Desktop (needs WSL2) before Phase 1. Fallback if Docker cannot run: a managed Postgres with pgvector, via `DATABASE_URL`.
+- Coding agent: Antigravity. `AGENTS.md` stays at the repository root.
+- Time budget: **2 days**. The current iteration scope is defined in `docs/LEARNING_PATH.md` under "2-Day Scope". It overrides the phase order in IMPLEMENTATION_PLAN.md for now.
+- Sample repos: **Python: `psf/requests`** (proposed default, owner may change). **C++: undecided**, not needed until Phase 17.
+
+---
+
+## Required document edits (first, small, doc-only task for the agent)
+
+Apply exactly these, nothing else. Mention each in the task report.
+
+**PRD.md**
+1. §0 decisions table: set D5 to the Gemini decision above.
+2. §7 roles table: add a row, "Chunk inspector on the sample repo (read-only)": anonymous ✅, signed-in ✅.
+3. §8.1 entities:
+   - Remove `EvalQuestion` (questions live in Git, DB-1).
+   - Chunk: remove "linked declaration/definition chunk id" (DB-3). Add `state`, `job_id`, `chunk_index`, `content_hash`, `item_state`, `labels`.
+   - Citation: belongs to a message **or** a guide, and stores a snapshot (`label`, `source_type`, `file_path`, lines, `commit_sha`, `issue_number`, `snippet`), not a chunk reference (DB-2, DB-8).
+   - Message: add `status`, `partially_unsupported`, `model`, `prompt_version`, `retrieval_trace`.
+   - Repository: add `chunking_strategy`, `is_sample`; owner may be null for system-owned repos (DB-4).
+   - Add entities `Session`, `GitHubCredential`, `UsageCounter` (as defined in DATABASE.md).
+
+**ARCHITECTURE.md**
+4. §7.1: remove `eval_questions` from the table list.
+5. §8.3 rule 5: inspector is available to the owner, and to anyone for the sample repo.
+6. §9 endpoint table: replace with API.md §4 (adds job retry, starter questions, `GET /citations/{id}`, `PUT` feedback).
+7. §5.2: incremental re-index re-chunks the new archive and reuses embeddings by content hash (API-9).
+8. §12: `EMBEDDING_DIM` default 768. §18: mark AD-1 to AD-9 approved.
+
+**DATABASE.md / API.md**
+9. DATABASE §15 and API §17: mark all decisions approved, DB-11 and API-11 resolved.
+10. DATABASE §1: note vector dimension 768.
+
+**AGENTS.md**
+11. §1 rule 4: replace "Proposed or pending" wording with "any decision not listed as approved in `docs/DECISIONS.md`".
