@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import desc, or_, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.enums import ChunkingStrategy, RepoStatus
@@ -95,3 +95,59 @@ def delete_repository_for_owner(
     session.delete(repo)
     session.flush()
     return True
+
+
+def get_or_create_system_repository(
+    session: Session,
+    *,
+    github_owner: str,
+    github_name: str,
+    default_branch: str,
+    is_sample: bool = False,
+    chunking_strategy: ChunkingStrategy = ChunkingStrategy.AST,
+) -> Repository:
+    """Fetch or create a system-owned repository (owner_user_id IS NULL, CLI/eval only)."""
+    stmt = select(Repository).where(
+        Repository.owner_user_id.is_(None),
+        func.lower(Repository.github_owner) == github_owner.lower(),
+        func.lower(Repository.github_name) == github_name.lower(),
+        Repository.chunking_strategy == chunking_strategy.value,
+    )
+    existing = session.scalar(stmt)
+    if existing is not None:
+        return existing
+
+    repo = Repository(
+        owner_user_id=None,
+        is_sample=is_sample,
+        chunking_strategy=chunking_strategy.value,
+        github_owner=github_owner,
+        github_name=github_name,
+        default_branch=default_branch,
+        status=RepoStatus.QUEUED.value,
+    )
+    session.add(repo)
+    session.flush()
+    return repo
+
+
+def mark_repository_indexing(session: Session, *, repo: Repository) -> Repository:
+    """Transition a never-ready repository to indexing (leave ready repos queryable)."""
+    if repo.status != RepoStatus.READY.value:
+        repo.status = RepoStatus.INDEXING.value
+        session.flush()
+    return repo
+
+
+def mark_repository_failed_if_never_ready(
+    session: Session,
+    *,
+    repo: Repository,
+    error_summary: str,
+) -> Repository:
+    """Mark a repo failed only if it has never had a published index (DATABASE §3.4)."""
+    if repo.indexed_sha is None:
+        repo.status = RepoStatus.FAILED.value
+        repo.error_summary = error_summary
+        session.flush()
+    return repo

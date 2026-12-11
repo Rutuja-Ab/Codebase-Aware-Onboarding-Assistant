@@ -112,8 +112,7 @@ def _emit_function(
         return
 
     body_node = func_node.child_by_field_name("body")
-    statements = [child for child in body_node.children] if body_node is not None else []
-    if not statements:
+    if body_node is None or not body_node.children:
         _emit_line_split_ast(
             chunks,
             file_path=file_path,
@@ -127,6 +126,8 @@ def _emit_function(
             parent_symbol=parent_symbol,
         )
         return
+
+    statements = list(body_node.children)
 
     # Keep decorator + def signature on the first split part; split inner body at statements.
     sig_prefix = _slice_text(source, outer_node.start_byte, body_node.start_byte).rstrip()

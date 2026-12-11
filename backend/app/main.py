@@ -4,7 +4,6 @@ import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable
-from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 
@@ -36,7 +35,7 @@ def create_app(
 
     Validates settings and embedding dimension compatibility at startup.
     """
-    resolved_settings = settings or load_settings(env_file=Path(".env"))
+    resolved_settings = settings or load_settings()
     configure_logging(resolved_settings.log_level)
 
     engine = create_db_engine(resolved_settings.database_url)

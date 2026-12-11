@@ -3,7 +3,6 @@
 import logging
 import signal
 import time
-from pathlib import Path
 from types import FrameType
 
 from app.core.config import load_settings
@@ -14,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 def main() -> None:
     """Validate configuration and wait for shutdown in the Phase 1 placeholder worker."""
-    settings = load_settings(env_file=Path(".env"))
+    settings = load_settings()
     configure_logging(settings.log_level)
     logger.info("Worker placeholder started (pipeline implemented in Phase 3)")
 

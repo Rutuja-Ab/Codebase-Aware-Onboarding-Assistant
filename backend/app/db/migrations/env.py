@@ -2,7 +2,6 @@
 
 import os
 from logging.config import fileConfig
-from pathlib import Path
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -26,9 +25,7 @@ def _resolve_database_url() -> str:
     direct_url = os.environ.get("DATABASE_URL")
     if direct_url:
         return direct_url
-    repo_root_env = Path(__file__).resolve().parents[4] / ".env"
-    env_file = Path(".env") if Path(".env").is_file() else repo_root_env
-    settings = load_settings(env_file=env_file)
+    settings = load_settings()
     return settings.database_url
 
 

@@ -1,6 +1,7 @@
 """Lean job repository for status and stage updates (Phase 3)."""
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -93,5 +94,18 @@ def fail_job(
     job.error_code = error_code
     job.error_detail = error_detail
     job.finished_at = datetime.now(UTC)
+    session.flush()
+    return job
+
+
+def record_job_warnings(
+    session: Session,
+    *,
+    job: Job,
+    warnings: Sequence[dict[str, str]],
+    max_warnings: int = 50,
+) -> Job:
+    """Store capped parse-fallback warnings on job.warnings."""
+    job.warnings = list(warnings)[:max_warnings]
     session.flush()
     return job

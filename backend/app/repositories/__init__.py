@@ -1,9 +1,22 @@
 """Identity-aware database repositories."""
 
+from app.repositories.chunks import (
+    ChunkCandidate,
+    delete_staged_chunks_for_job,
+    get_published_embeddings_by_hash,
+    get_staged_chunks_for_job,
+    insert_staged_chunks,
+    publish_staged_chunks,
+    search_chunks_keyword,
+    search_chunks_symbol,
+    search_chunks_vector,
+    update_staged_chunk_embeddings,
+)
 from app.repositories.jobs import (
     create_job,
     fail_job,
     get_job_for_owner,
+    record_job_warnings,
     start_job,
     succeed_job,
     update_job_stage,
@@ -11,25 +24,42 @@ from app.repositories.jobs import (
 from app.repositories.repositories import (
     create_repository,
     delete_repository_for_owner,
+    get_or_create_system_repository,
     get_repository_for_caller,
     get_sample_repository,
     list_repositories_for_owner,
+    mark_repository_failed_if_never_ready,
+    mark_repository_indexing,
 )
 from app.repositories.users import get_user_by_github_id, get_user_by_id, upsert_user
 
 __all__ = [
+    "ChunkCandidate",
     "create_job",
     "create_repository",
     "delete_repository_for_owner",
+    "delete_staged_chunks_for_job",
     "fail_job",
     "get_job_for_owner",
+    "get_or_create_system_repository",
+    "get_published_embeddings_by_hash",
     "get_repository_for_caller",
     "get_sample_repository",
+    "get_staged_chunks_for_job",
     "get_user_by_github_id",
     "get_user_by_id",
+    "insert_staged_chunks",
     "list_repositories_for_owner",
+    "mark_repository_failed_if_never_ready",
+    "mark_repository_indexing",
+    "publish_staged_chunks",
+    "record_job_warnings",
+    "search_chunks_keyword",
+    "search_chunks_symbol",
+    "search_chunks_vector",
     "start_job",
     "succeed_job",
     "update_job_stage",
+    "update_staged_chunk_embeddings",
     "upsert_user",
 ]

@@ -172,7 +172,19 @@ class Settings(BaseModel):
         return tuple(ext.strip().lower() for ext in self.cpp_extensions.split(",") if ext.strip())
 
 
-def _parse_env_file(path: Path) -> dict[str, str]:
+def resolve_default_env_file() -> Path | None:
+    """Locate .env in the current directory or repository root, if present."""
+    cwd_env = Path(".env")
+    if cwd_env.is_file():
+        return cwd_env
+    repo_root_env = Path(__file__).resolve().parents[3] / ".env"
+    if repo_root_env.is_file():
+        return repo_root_env
+    return None
+
+
+def parse_env_file(path: Path) -> dict[str, str]:
+    """Read non-empty KEY=VALUE pairs from a dotenv file without mutating os.environ."""
     parsed: dict[str, str] = {}
     for raw_line in path.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
@@ -195,8 +207,10 @@ def load_settings(
     Raises ConfigError if required variables are missing or invalid.
     """
     raw_env: dict[str, Any] = {}
-    if env is None and env_file is not None and env_file.is_file():
-        raw_env.update(_parse_env_file(env_file))
+    if env is None:
+        resolved_env_file = env_file if env_file is not None else resolve_default_env_file()
+        if resolved_env_file is not None and resolved_env_file.is_file():
+            raw_env.update(parse_env_file(resolved_env_file))
 
     source = env if env is not None else os.environ
     for key, value in source.items():
