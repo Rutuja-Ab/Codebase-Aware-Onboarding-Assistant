@@ -4,17 +4,27 @@ import argparse
 import json
 import sys
 from dataclasses import asdict
+from pathlib import Path
 
-from app.core.config import load_settings
+from app.core.config import Settings, load_settings
 from app.core.logging import configure_logging
 from app.db.readiness import verify_startup_embedding_dimension
 from app.db.session import create_db_engine, create_session_factory
 from app.models.enums import ChunkingStrategy
 from app.providers.embeddings.gemini import GeminiEmbeddingClient
 from app.providers.github.http import HttpGitHubClient
+from app.providers.llm.base import LLMClient
+from app.providers.llm.fake import FakeLLMClient
+from app.providers.llm.gemini import GeminiLLMClient
 from app.repositories.repositories import get_or_create_system_repository
+from app.services.answering.service import answer_question
 from app.services.ingestion.github_url import parse_github_repo_url
 from app.services.ingestion.pipeline import index_repository
+from app.services.retrieval.eval_runner import (
+    load_eval_questions,
+    run_ast_vs_naive_eval,
+    write_eval_report,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -40,7 +50,57 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Mark this system repository as the public sample repo.",
     )
+
+    eval_cmd = subparsers.add_parser(
+        "run-eval",
+        help="Run AST vs. naive evaluation against a question set and write reports.",
+    )
+    eval_cmd.add_argument("github_url", help="Public GitHub URL (https://github.com/<owner>/<repo>)")
+    eval_cmd.add_argument(
+        "--questions",
+        required=True,
+        help="Path to the JSON evaluation question set (e.g., ../eval/questions/psf_requests.json).",
+    )
+    eval_cmd.add_argument(
+        "--out-dir",
+        default="../eval/reports",
+        help="Directory where JSON and Markdown reports are written.",
+    )
+
+    ask_cmd = subparsers.add_parser(
+        "ask",
+        help="Ask a grounded question against an already-indexed system repository.",
+    )
+    ask_cmd.add_argument("github_url", help="Public GitHub URL (https://github.com/<owner>/<repo>)")
+    ask_cmd.add_argument("question", help="Question about the repository.")
+    ask_cmd.add_argument(
+        "--strategy",
+        choices=[ChunkingStrategy.AST.value, ChunkingStrategy.NAIVE.value],
+        default=ChunkingStrategy.AST.value,
+        help="Indexed repository chunking strategy to query.",
+    )
+    ask_cmd.add_argument(
+        "--fake-llm",
+        action="store_true",
+        help="Use FakeLLMClient instead of calling Gemini LLM API.",
+    )
     return parser
+
+
+def _build_clients(settings: Settings) -> tuple[HttpGitHubClient, GeminiEmbeddingClient]:
+    github = HttpGitHubClient(
+        token=settings.github_server_token,
+        api_version=settings.github_api_version,
+    )
+    embedder = GeminiEmbeddingClient(
+        api_key=settings.embedding_api_key or "",
+        model=settings.embedding_model,
+        dimension=settings.embedding_dim,
+        batch_size=min(settings.embed_batch_size, 100),
+        max_retries=settings.embed_max_retries,
+        min_interval_seconds=15.0,
+    )
+    return github, embedder
 
 
 def _run_index_repo(args: argparse.Namespace) -> int:
@@ -61,17 +121,7 @@ def _run_index_repo(args: argparse.Namespace) -> int:
     verify_startup_embedding_dimension(engine, settings.embedding_dim)
     session_factory = create_session_factory(engine)
 
-    github = HttpGitHubClient(
-        token=settings.github_server_token,
-        api_version=settings.github_api_version,
-    )
-    embedder = GeminiEmbeddingClient(
-        api_key=settings.embedding_api_key,
-        model=settings.embedding_model,
-        dimension=settings.embedding_dim,
-        batch_size=settings.embed_batch_size,
-        max_retries=settings.embed_max_retries,
-    )
+    github, embedder = _build_clients(settings)
 
     try:
         metadata = github.get_repo_metadata(owner=owner, name=name)
@@ -105,12 +155,181 @@ def _run_index_repo(args: argparse.Namespace) -> int:
         engine.dispose()
 
 
+def _run_eval(args: argparse.Namespace) -> int:
+    settings = load_settings()
+    configure_logging(settings.log_level)
+
+    if not settings.embedding_api_key:
+        print(
+            "Error: EMBEDDING_API_KEY must be set in .env or environment to run run-eval.",
+            file=sys.stderr,
+        )
+        return 2
+
+    owner, name = parse_github_repo_url(args.github_url)
+    _repo_label, questions = load_eval_questions(Path(args.questions))
+
+    engine = create_db_engine(settings.database_url)
+    verify_startup_embedding_dimension(engine, settings.embedding_dim)
+    session_factory = create_session_factory(engine)
+    github, embedder = _build_clients(settings)
+
+    try:
+        metadata = github.get_repo_metadata(owner=owner, name=name)
+        with session_factory() as session:
+            report = run_ast_vs_naive_eval(
+                session,
+                owner=metadata.owner,
+                name=metadata.name,
+                default_branch=metadata.default_branch,
+                questions=questions,
+                github=github,
+                embedder=embedder,
+                embedding_model=embedder.model_name,
+                chunk_max_tokens=settings.chunk_max_tokens,
+                max_source_files=settings.max_source_files,
+                max_source_mb=settings.max_source_mb,
+                embed_batch_size=settings.embed_batch_size,
+                top_k_vector=settings.retr_top_k_vector,
+                top_k_keyword=settings.retr_top_k_keyword,
+                context_token_budget=settings.retr_context_token_budget,
+                on_strategy_complete=session.commit,
+            )
+            session.commit()
+
+        json_path, md_path = write_eval_report(report, Path(args.out_dir))
+        print(
+            json.dumps(
+                {
+                    "repo": report.repo_full_name,
+                    "indexed_sha": report.indexed_sha,
+                    "ast_file_hit_rate": report.ast_summary.file_hit_rate,
+                    "ast_symbol_hit_rate": report.ast_summary.symbol_hit_rate,
+                    "naive_file_hit_rate": report.naive_summary.file_hit_rate,
+                    "naive_symbol_hit_rate": report.naive_summary.symbol_hit_rate,
+                    "json_report": str(json_path),
+                    "markdown_report": str(md_path),
+                },
+                indent=2,
+            )
+        )
+        return 0
+    finally:
+        github.close()
+        embedder.close()
+        engine.dispose()
+
+
+def _run_ask(args: argparse.Namespace) -> int:
+    settings = load_settings()
+    configure_logging(settings.log_level)
+
+    if not settings.embedding_api_key:
+        print(
+            "Error: EMBEDDING_API_KEY must be set in .env or environment to run ask.",
+            file=sys.stderr,
+        )
+        return 2
+    if not args.fake_llm and not settings.llm_api_key:
+        print(
+            "Error: LLM_API_KEY must be set in .env or environment (or pass --fake-llm).",
+            file=sys.stderr,
+        )
+        return 2
+
+    owner, name = parse_github_repo_url(args.github_url)
+    strategy = ChunkingStrategy(args.strategy)
+
+    engine = create_db_engine(settings.database_url)
+    verify_startup_embedding_dimension(engine, settings.embedding_dim)
+    session_factory = create_session_factory(engine)
+
+    embedder = GeminiEmbeddingClient(
+        api_key=settings.embedding_api_key,
+        model=settings.embedding_model,
+        dimension=settings.embedding_dim,
+        batch_size=min(settings.embed_batch_size, 100),
+        max_retries=settings.embed_max_retries,
+    )
+    llm: LLMClient
+    gemini_llm: GeminiLLMClient | None = None
+    if args.fake_llm:
+        llm = FakeLLMClient()
+    else:
+        gemini_llm = GeminiLLMClient(
+            api_key=settings.llm_api_key or "",
+            model=settings.llm_model or "gemini-3.8-flash",
+            timeout_seconds=max(float(settings.llm_timeout_seconds), 60.0),
+            max_retries=settings.llm_max_retries,
+            max_concurrency=settings.llm_max_concurrency,
+        )
+        llm = gemini_llm
+
+    try:
+        with session_factory() as session:
+            repo = get_or_create_system_repository(
+                session,
+                github_owner=owner,
+                github_name=name,
+                default_branch="main",
+                chunking_strategy=strategy,
+            )
+            result = answer_question(
+                session,
+                repo=repo,
+                question=args.question,
+                embedder=embedder,
+                llm=llm,
+                stream=True,
+                on_token=lambda piece: print(piece, end="", flush=True),
+                top_k_vector=settings.retr_top_k_vector,
+                top_k_keyword=settings.retr_top_k_keyword,
+                context_token_budget=settings.retr_context_token_budget,
+            )
+            print()
+            print("\n--- Citations ---")
+            if not result.citations:
+                print("(none)")
+            for citation in result.citations:
+                loc = citation.file_path or citation.source_type
+                if citation.start_line is not None and citation.end_line is not None:
+                    loc = f"{loc}:{citation.start_line}-{citation.end_line}"
+                sym = f" ({citation.symbol_name})" if citation.symbol_name else ""
+                url = f" -> {citation.github_url}" if citation.github_url else ""
+                print(f"[{citation.handle}] {loc}{sym}{url}")
+
+            print(
+                json.dumps(
+                    {
+                        "status": result.status,
+                        "prompt_version": result.prompt_version,
+                        "model": result.model,
+                        "partially_unsupported": result.partially_unsupported,
+                        "insufficient_evidence": result.insufficient_evidence,
+                        "dropped_handles": result.dropped_handles,
+                        "latency_ms": result.latency_ms,
+                    },
+                    indent=2,
+                )
+            )
+        return 0 if result.status == "complete" else 1
+    finally:
+        embedder.close()
+        if gemini_llm is not None:
+            gemini_llm.close()
+        engine.dispose()
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.command == "index-repo":
         return _run_index_repo(args)
+    if args.command == "run-eval":
+        return _run_eval(args)
+    if args.command == "ask":
+        return _run_ask(args)
     return 2
 
 
