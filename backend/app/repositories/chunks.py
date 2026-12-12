@@ -252,19 +252,22 @@ def _published_chunk_filters(
 
 def _extract_keyword_tokens(query_text: str) -> list[str]:
     raw_tokens = _ALNUM_TOKEN_RE.findall(query_text)
-    meaningful: list[str] = []
+    clauses: list[str] = []
     for token in raw_tokens:
         lowered = token.lower()
         if len(lowered) < 2 or lowered in _QUERY_STOPWORDS:
             continue
-        meaningful.append(lowered)
         if "_" in lowered:
-            for part in lowered.split("_"):
-                if len(part) >= 2 and part not in _QUERY_STOPWORDS:
-                    meaningful.append(part)
-    if not meaningful:
-        meaningful = [tok.lower() for tok in raw_tokens if tok]
-    return list(dict.fromkeys(meaningful))
+            parts = [part for part in lowered.split("_") if part]
+            if len(parts) > 1:
+                clauses.append(f"({' <-> '.join(parts)})")
+            elif parts and len(parts[0]) >= 2 and parts[0] not in _QUERY_STOPWORDS:
+                clauses.append(parts[0])
+        else:
+            clauses.append(lowered)
+    if not clauses:
+        clauses = [tok.lower() for tok in raw_tokens if tok and "_" not in tok]
+    return list(dict.fromkeys(clauses))
 
 
 def _extract_symbol_terms(query_text: str) -> list[str]:

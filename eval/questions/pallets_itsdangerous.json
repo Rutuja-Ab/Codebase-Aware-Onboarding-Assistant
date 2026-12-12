@@ -1,0 +1,96 @@
+{
+  "repo": "pallets/itsdangerous",
+  "description": "15 evaluation questions targeting core classes, functions, and error paths in pallets/itsdangerous.",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "How does Signer.derive_key generate a derived key from the secret key and salt?",
+      "expected_files": ["src/itsdangerous/signer.py"],
+      "expected_symbols": ["Signer.derive_key", "Signer"]
+    },
+    {
+      "id": "q02",
+      "question": "How does Signer.sign append a cryptographic signature to a byte or string value?",
+      "expected_files": ["src/itsdangerous/signer.py"],
+      "expected_symbols": ["Signer.sign", "Signer"]
+    },
+    {
+      "id": "q03",
+      "question": "How does Signer.unsign validate a signed value and raise BadSignature on failure?",
+      "expected_files": ["src/itsdangerous/signer.py", "src/itsdangerous/exc.py"],
+      "expected_symbols": ["Signer.unsign", "BadSignature"]
+    },
+    {
+      "id": "q04",
+      "question": "How does Signer.verify_signature check signatures across rotated secret keys?",
+      "expected_files": ["src/itsdangerous/signer.py"],
+      "expected_symbols": ["Signer.verify_signature", "_make_keys_list"]
+    },
+    {
+      "id": "q05",
+      "question": "How does HMACAlgorithm compute a signature digest for a key and value?",
+      "expected_files": ["src/itsdangerous/signer.py"],
+      "expected_symbols": ["HMACAlgorithm"]
+    },
+    {
+      "id": "q06",
+      "question": "What does NoneAlgorithm do when signing or verifying bytes?",
+      "expected_files": ["src/itsdangerous/signer.py"],
+      "expected_symbols": ["NoneAlgorithm"]
+    },
+    {
+      "id": "q07",
+      "question": "How does TimestampSigner.sign attach a timestamp before signing a value?",
+      "expected_files": ["src/itsdangerous/timed.py"],
+      "expected_symbols": ["TimestampSigner.sign", "TimestampSigner.get_timestamp"]
+    },
+    {
+      "id": "q08",
+      "question": "How does TimestampSigner.unsign enforce max_age and raise SignatureExpired?",
+      "expected_files": ["src/itsdangerous/timed.py", "src/itsdangerous/exc.py"],
+      "expected_symbols": ["TimestampSigner.unsign", "SignatureExpired", "BadTimeSignature"]
+    },
+    {
+      "id": "q09",
+      "question": "How does TimestampSigner.timestamp_to_datetime convert an integer timestamp into a UTC datetime?",
+      "expected_files": ["src/itsdangerous/timed.py"],
+      "expected_symbols": ["TimestampSigner.timestamp_to_datetime"]
+    },
+    {
+      "id": "q10",
+      "question": "How does Serializer.dumps serialize a payload and sign it?",
+      "expected_files": ["src/itsdangerous/serializer.py"],
+      "expected_symbols": ["Serializer.dumps", "Serializer.dump_payload"]
+    },
+    {
+      "id": "q11",
+      "question": "How does Serializer.loads verify and deserialize a signed payload?",
+      "expected_files": ["src/itsdangerous/serializer.py"],
+      "expected_symbols": ["Serializer.loads", "Serializer.load_payload"]
+    },
+    {
+      "id": "q12",
+      "question": "How does Serializer.loads_unsafe decode a payload when the signature is invalid?",
+      "expected_files": ["src/itsdangerous/serializer.py"],
+      "expected_symbols": ["Serializer.loads_unsafe", "Serializer._loads_unsafe_impl"]
+    },
+    {
+      "id": "q13",
+      "question": "How does URLSafeSerializerMixin compress payloads and encode them for URLs?",
+      "expected_files": ["src/itsdangerous/url_safe.py"],
+      "expected_symbols": ["URLSafeSerializerMixin", "URLSafeSerializer", "URLSafeTimedSerializer"]
+    },
+    {
+      "id": "q14",
+      "question": "How do base64_encode and base64_decode handle URL-safe base64 padding?",
+      "expected_files": ["src/itsdangerous/encoding.py"],
+      "expected_symbols": ["base64_encode", "base64_decode"]
+    },
+    {
+      "id": "q15",
+      "question": "How do int_to_bytes and bytes_to_int convert integers for timestamp serialization?",
+      "expected_files": ["src/itsdangerous/encoding.py"],
+      "expected_symbols": ["int_to_bytes", "bytes_to_int"]
+    }
+  ]
+}

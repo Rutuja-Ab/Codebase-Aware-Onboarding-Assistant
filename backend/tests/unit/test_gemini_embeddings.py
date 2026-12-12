@@ -122,3 +122,122 @@ def test_gemini_raises_transient_after_exhausting_retries() -> None:
         assert exc_info.value.is_transient is True
     finally:
         client.close()
+
+
+def test_gemini_parses_json_retry_delay_and_uses_rate_limit_backoff() -> None:
+    attempts = 0
+    sleeps: list[float] = []
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(
+                429,
+                json={
+                    "error": {
+                        "code": 429,
+                        "status": "RESOURCE_EXHAUSTED",
+                        "details": [
+                            {
+                                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                                "retryDelay": "24.5s",
+                            }
+                        ],
+                    }
+                },
+            )
+        if attempts == 2:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"embeddings": [{"values": [0.5] * 768}]})
+
+    client = GeminiEmbeddingClient(
+        api_key="fake-key",
+        max_retries=3,
+        transport=httpx.MockTransport(handler),
+        sleep_fn=sleeps.append,
+    )
+    try:
+        vec = client.embed_query("rate limit delay test")
+        assert len(vec) == 768
+        assert attempts == 3
+        assert sleeps[0] == 24.5
+        assert 30.0 <= sleeps[1] <= 32.0
+    finally:
+        client.close()
+
+
+def test_gemini_min_interval_paces_consecutive_batches() -> None:
+    sleeps: list[float] = []
+    now = 100.0
+
+    def fake_clock() -> float:
+        return now
+
+    def fake_sleep(seconds: float) -> None:
+        nonlocal now
+        sleeps.append(seconds)
+        now += seconds
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        count = len(body["requests"])
+        return httpx.Response(
+            200,
+            json={"embeddings": [{"values": [0.1] * 768} for _ in range(count)]},
+        )
+
+    client = GeminiEmbeddingClient(
+        api_key="fake-key",
+        batch_size=1,
+        min_interval_seconds=1.5,
+        transport=httpx.MockTransport(handler),
+        sleep_fn=fake_sleep,
+        clock_fn=fake_clock,
+    )
+    try:
+        vectors = client.embed_texts(["first", "second", "third"])
+        assert len(vectors) == 3
+        assert sleeps == [1.5, 1.5]
+    finally:
+        client.close()
+
+
+def test_gemini_fails_fast_on_daily_quota_exhaustion() -> None:
+    attempts = 0
+    sleeps: list[float] = []
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "code": 429,
+                    "message": "You exceeded your current quota.",
+                    "details": [
+                        {
+                            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                            "violations": [
+                                {"quotaId": "EmbedContentRequestsPerDayPerProjectPerModel-FreeTier"}
+                            ],
+                        }
+                    ],
+                }
+            },
+        )
+
+    client = GeminiEmbeddingClient(
+        api_key="fake-key",
+        max_retries=3,
+        transport=httpx.MockTransport(handler),
+        sleep_fn=sleeps.append,
+    )
+    try:
+        with pytest.raises(PermanentProviderError, match="daily quota exhausted"):
+            client.embed_query("daily limit test")
+        assert attempts == 1
+        assert sleeps == []
+    finally:
+        client.close()

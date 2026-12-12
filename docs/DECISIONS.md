@@ -68,3 +68,17 @@ Apply exactly these, nothing else. Mention each in the task report.
 
 **AGENTS.md**
 11. §1 rule 4: replace "Proposed or pending" wording with "any decision not listed as approved in `docs/DECISIONS.md`".
+
+---
+
+## 2026-12-12: Sample Python repository updated to `pallets/itsdangerous`
+
+- **Change:** Replaced `psf/requests` with `pallets/itsdangerous` as the primary Python sample/eval repository (approved by owner under the 2026-12-10 entry `"owner may change"`).
+- **Reason:** `pallets/itsdangerous` produces ~208 AST chunks and ~87 naive chunks (~295 chunks total across both strategies vs. 2,700+ for `psf/requests`), allowing Milestone M2 evaluation and CLI Q&A testing to complete within Gemini Free Tier quotas.
+
+---
+
+## 2026-12-12: Phase 9 Gemini Flash model selected (`gemini-3.8-flash`)
+
+- **Change:** Selected `gemini-3.8-flash` as the default `LLM_MODEL` for `GeminiLLMClient` and CLI `ask` (per D5: *"chosen at Phase 9. Exact model name recorded in the README"*).
+- **Reason:** Verified active via `/v1beta/models` on the project API key (`gemini-2.5-flash` returned HTTP 404 due to deprecation).

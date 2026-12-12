@@ -1,5 +1,6 @@
 """End-to-end indexing pipeline: fetch -> chunk -> embed (reuse by hash) -> publish."""
 
+import logging
 from dataclasses import dataclass
 from typing import cast
 
@@ -27,6 +28,8 @@ from app.repositories.repositories import (
 )
 from app.services.ingestion.fetch import FetchedRepository, fetch_repository_files
 from app.worker.runner import run_job_stages
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +124,16 @@ def index_repository(
             )
             staged_box.extend(staged)
 
+        logger.info(
+            "Chunked repository files: repo=%s/%s strategy=%s files=%d chunks=%d warnings=%d",
+            repo.github_owner,
+            repo.github_name,
+            strategy,
+            total_files,
+            len(staged_box),
+            len(warnings_box),
+        )
+
     def _stage_embed() -> None:
         if not staged_box:
             return
@@ -178,6 +191,15 @@ def index_repository(
                 stage=JobStage.EMBED,
                 progress_done=done,
                 progress_total=total_chunks,
+            )
+            logger.info(
+                "Embedding progress: repo=%s/%s strategy=%s done=%d/%d (reused=%d)",
+                repo.github_owner,
+                repo.github_name,
+                strategy,
+                done,
+                total_chunks,
+                counts["reused"],
             )
 
     def _stage_publish() -> None:

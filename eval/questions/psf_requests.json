@@ -1,0 +1,180 @@
+{
+    "repo": "psf/requests",
+    "questions": [
+        {
+            "id": "q01",
+            "question": "How does Session.request prepare and send a PreparedRequest?",
+            "expected_files": [
+                "src/requests/sessions.py"
+            ],
+            "expected_symbols": [
+                "Session.request",
+                "Session.prepare_request"
+            ]
+        },
+        {
+            "id": "q02",
+            "question": "Where is the Session class defined, and what responsibilities does it handle?",
+            "expected_files": [
+                "src/requests/sessions.py"
+            ],
+            "expected_symbols": [
+                "Session"
+            ]
+        },
+        {
+            "id": "q03",
+            "question": "How does Session.prepare_request merge request-level and session-level settings?",
+            "expected_files": [
+                "src/requests/sessions.py"
+            ],
+            "expected_symbols": [
+                "Session.prepare_request",
+                "merge_setting",
+                "merge_hooks"
+            ]
+        },
+        {
+            "id": "q04",
+            "question": "How does PreparedRequest prepare the URL, headers, body, authentication, and cookies?",
+            "expected_files": [
+                "src/requests/models.py"
+            ],
+            "expected_symbols": [
+                "PreparedRequest.prepare",
+                "PreparedRequest.prepare_url",
+                "PreparedRequest.prepare_body"
+            ]
+        },
+        {
+            "id": "q05",
+            "question": "Where are the Request, PreparedRequest, and Response classes defined, and what does each represent?",
+            "expected_files": [
+                "src/requests/models.py"
+            ],
+            "expected_symbols": [
+                "Request",
+                "PreparedRequest",
+                "Response"
+            ]
+        },
+        {
+            "id": "q06",
+            "question": "How does Response handle content decoding, text encoding, and JSON parsing?",
+            "expected_files": [
+                "src/requests/models.py"
+            ],
+            "expected_symbols": [
+                "Response.content",
+                "Response.text",
+                "Response.json"
+            ]
+        },
+        {
+            "id": "q07",
+            "question": "How does HTTPAdapter send requests using urllib3 connection pools?",
+            "expected_files": [
+                "src/requests/adapters.py"
+            ],
+            "expected_symbols": [
+                "HTTPAdapter.send",
+                "HTTPAdapter.get_connection_with_tls_context"
+            ]
+        },
+        {
+            "id": "q08",
+            "question": "Where is connection pooling and retry configuration implemented for HTTP requests?",
+            "expected_files": [
+                "src/requests/adapters.py"
+            ],
+            "expected_symbols": [
+                "HTTPAdapter.init_poolmanager",
+                "HTTPAdapter.__init__"
+            ]
+        },
+        {
+            "id": "q09",
+            "question": "How does Requests implement HTTP Basic Authentication?",
+            "expected_files": [
+                "src/requests/auth.py"
+            ],
+            "expected_symbols": [
+                "HTTPBasicAuth",
+                "_basic_auth_str"
+            ]
+        },
+        {
+            "id": "q10",
+            "question": "How does HTTPDigestAuth generate and update authentication headers?",
+            "expected_files": [
+                "src/requests/auth.py"
+            ],
+            "expected_symbols": [
+                "HTTPDigestAuth",
+                "HTTPDigestAuth.build_digest_header"
+            ]
+        },
+        {
+            "id": "q11",
+            "question": "How are cookies stored, converted from dictionaries, and merged into requests?",
+            "expected_files": [
+                "src/requests/cookies.py"
+            ],
+            "expected_symbols": [
+                "RequestsCookieJar",
+                "cookiejar_from_dict",
+                "merge_cookies"
+            ]
+        },
+        {
+            "id": "q12",
+            "question": "How does RequestsCookieJar provide dictionary-like access while supporting cookie jar behavior?",
+            "expected_files": [
+                "src/requests/cookies.py"
+            ],
+            "expected_symbols": [
+                "RequestsCookieJar"
+            ]
+        },
+        {
+            "id": "q13",
+            "question": "Where is proxy configuration resolved, and how are environment proxy settings applied?",
+            "expected_files": [
+                "src/requests/utils.py",
+                "src/requests/sessions.py"
+            ],
+            "expected_symbols": [
+                "get_environ_proxies",
+                "resolve_proxies",
+                "Session.merge_environment_settings"
+            ]
+        },
+        {
+            "id": "q14",
+            "question": "How does Requests handle HTTP errors, connection errors, timeouts, and invalid URLs?",
+            "expected_files": [
+                "src/requests/exceptions.py"
+            ],
+            "expected_symbols": [
+                "RequestException",
+                "HTTPError",
+                "ConnectionError",
+                "Timeout",
+                "InvalidURL"
+            ]
+        },
+        {
+            "id": "q15",
+            "question": "How do the top-level requests.get(), requests.post(), and requests.request() functions delegate to Session?",
+            "expected_files": [
+                "src/requests/api.py"
+            ],
+            "expected_symbols": [
+                "get",
+                "post",
+                "request",
+                "Session"
+            ]
+        }
+    ]
+}

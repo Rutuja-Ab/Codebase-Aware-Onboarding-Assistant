@@ -47,6 +47,35 @@ def _validate_member_path(raw_name: str, dest_root: Path) -> Path:
     return resolved_target
 
 
+def _validate_link_member(
+    member: tarfile.TarInfo,
+    dest_root: Path,
+) -> None:
+    """Reject links whose name or target escapes dest_root; benign in-repo links are skipped."""
+    target = _validate_member_path(member.name, dest_root)
+    raw_link = member.linkname
+    if not raw_link or "\x00" in raw_link or "\\" in raw_link:
+        raise ValidationDomainError(
+            code=ErrorCode.VALIDATION_ERROR,
+            message="Archive contains an invalid symbolic or hard link target.",
+        )
+
+    posix_link = PurePosixPath(raw_link)
+    if posix_link.is_absolute() or raw_link.startswith("/") or any(":" in p for p in posix_link.parts):
+        raise ValidationDomainError(
+            code=ErrorCode.VALIDATION_ERROR,
+            message="Archive contains a link pointing outside extraction directory.",
+        )
+
+    base_dir = target.parent if member.issym() else dest_root
+    resolved_target = (base_dir / Path(*posix_link.parts)).resolve()
+    if resolved_target != dest_root and not resolved_target.is_relative_to(dest_root):
+        raise ValidationDomainError(
+            code=ErrorCode.VALIDATION_ERROR,
+            message="Archive contains a link escaping extraction directory.",
+        )
+
+
 def safe_extract_tarball(
     archive_path: Path,
     dest_dir: Path,
@@ -80,10 +109,9 @@ def safe_extract_tarball(
                     continue
 
                 if member.issym() or member.islnk():
-                    raise ValidationDomainError(
-                        code=ErrorCode.VALIDATION_ERROR,
-                        message="Archive contains disallowed symbolic or hard link.",
-                    )
+                    _validate_link_member(member, dest_root)
+                    # Benign in-repo links are never created on disk to keep extraction link-free.
+                    continue
 
                 if not (member.isdir() or member.isreg()):
                     raise ValidationDomainError(

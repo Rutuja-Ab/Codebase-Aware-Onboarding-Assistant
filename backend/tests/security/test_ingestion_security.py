@@ -89,16 +89,43 @@ def test_archive_rejects_path_traversal_and_absolute_paths(
 
 
 def test_archive_rejects_symlinks_and_hardlinks(tmp_path: Path) -> None:
-    def _build_symlink(tar: tarfile.TarFile) -> None:
+    def _build_abs_symlink(tar: tarfile.TarFile) -> None:
         info = tarfile.TarInfo(name="repo/link")
         info.type = tarfile.SYMTYPE
         info.linkname = "/etc/passwd"
         tar.addfile(info)
 
-    arc = _write_custom_tar(tmp_path / "symlink.tar.gz", _build_symlink)
+    arc = _write_custom_tar(tmp_path / "symlink.tar.gz", _build_abs_symlink)
     with pytest.raises(ValidationDomainError) as exc_info:
         safe_extract_tarball(arc, tmp_path / "out_sym")
     assert exc_info.value.code == ErrorCode.VALIDATION_ERROR
+
+    def _build_escaping_rel_symlink(tar: tarfile.TarFile) -> None:
+        info = tarfile.TarInfo(name="repo/sub/link")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "../../../etc/passwd"
+        tar.addfile(info)
+
+    rel_arc = _write_custom_tar(tmp_path / "rel_symlink.tar.gz", _build_escaping_rel_symlink)
+    with pytest.raises(ValidationDomainError) as rel_exc:
+        safe_extract_tarball(rel_arc, tmp_path / "out_rel_sym")
+    assert rel_exc.value.code == ErrorCode.VALIDATION_ERROR
+
+    def _build_internal_symlink(tar: tarfile.TarFile) -> None:
+        readme = tarfile.TarInfo(name="repo/README.md")
+        readme_data = b"# Hello\n"
+        readme.size = len(readme_data)
+        tar.addfile(readme, io.BytesIO(readme_data))
+
+        link = tarfile.TarInfo(name="repo/docs/README.md")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "../README.md"
+        tar.addfile(link)
+
+    ok_arc = _write_custom_tar(tmp_path / "internal_sym.tar.gz", _build_internal_symlink)
+    root = safe_extract_tarball(ok_arc, tmp_path / "out_ok_sym")
+    assert (root / "README.md").is_file()
+    assert not (root / "docs" / "README.md").exists()
 
 
 def test_archive_rejects_oversized_bomb_and_too_many_entries(tmp_path: Path) -> None:
