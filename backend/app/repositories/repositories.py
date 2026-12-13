@@ -1,8 +1,9 @@
 """Identity-aware repository queries for the repositories table (DATABASE §7)."""
 
+from datetime import datetime
 import uuid
 
-from sqlalchemy import desc, func, or_, select
+from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.enums import ChunkingStrategy, RepoStatus
@@ -37,15 +38,60 @@ def list_repositories_for_owner(
     *,
     owner_user_id: uuid.UUID,
     limit: int = 20,
+    cursor_created_at: datetime | None = None,
+    cursor_id: uuid.UUID | None = None,
 ) -> list[Repository]:
-    """List repositories owned by owner_user_id, newest first."""
+    """List AST repositories owned by owner_user_id, newest first, with optional keyset cursor."""
+    predicates = [
+        Repository.owner_user_id == owner_user_id,
+        Repository.chunking_strategy == ChunkingStrategy.AST.value,
+    ]
+    if cursor_created_at is not None and cursor_id is not None:
+        predicates.append(
+            or_(
+                Repository.created_at < cursor_created_at,
+                and_(
+                    Repository.created_at == cursor_created_at,
+                    Repository.id < cursor_id,
+                ),
+            )
+        )
     stmt = (
         select(Repository)
-        .where(Repository.owner_user_id == owner_user_id)
-        .order_by(desc(Repository.created_at))
+        .where(*predicates)
+        .order_by(desc(Repository.created_at), desc(Repository.id))
         .limit(limit)
     )
     return list(session.scalars(stmt).all())
+
+
+def get_owned_repo_by_name(
+    session: Session,
+    *,
+    owner_user_id: uuid.UUID,
+    github_owner: str,
+    github_name: str,
+) -> Repository | None:
+    """Check if owner_user_id already added github_owner/github_name (case-insensitive)."""
+    stmt = select(Repository).where(
+        Repository.owner_user_id == owner_user_id,
+        func.lower(Repository.github_owner) == github_owner.lower(),
+        func.lower(Repository.github_name) == github_name.lower(),
+        Repository.chunking_strategy == ChunkingStrategy.AST.value,
+    )
+    return session.scalar(stmt)
+
+
+def repository_exists(session: Session, *, repo_id: uuid.UUID) -> bool:
+    """Check whether repo_id still exists (used for worker delete-wins checkpoints)."""
+    stmt = select(Repository.id).where(Repository.id == repo_id)
+    return session.scalar(stmt) is not None
+
+
+def get_repository_by_id_unscoped(session: Session, *, repo_id: uuid.UUID) -> Repository | None:
+    """Internal worker lookup for a repository by primary key (never for HTTP endpoints)."""
+    stmt = select(Repository).where(Repository.id == repo_id)
+    return session.scalar(stmt)
 
 
 def get_sample_repository(session: Session) -> Repository | None:
@@ -151,3 +197,16 @@ def mark_repository_failed_if_never_ready(
         repo.error_summary = error_summary
         session.flush()
     return repo
+
+
+def count_repositories_for_owner(
+    session: Session,
+    *,
+    owner_user_id: uuid.UUID,
+) -> int:
+    """Count AST repositories currently owned by owner_user_id (API §9.1)."""
+    stmt = select(func.count(Repository.id)).where(
+        Repository.owner_user_id == owner_user_id,
+        Repository.chunking_strategy == ChunkingStrategy.AST.value,
+    )
+    return int(session.scalar(stmt) or 0)

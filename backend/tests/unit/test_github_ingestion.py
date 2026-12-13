@@ -124,6 +124,12 @@ def test_file_filter_drops_dependencies_lockfiles_minified_and_binaries(tmp_path
     (tmp_path / "README.md").write_text("# Doc\n", encoding="utf-8")
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "node_modules" / "pkg.js").write_text("module.exports = {}\n", encoding="utf-8")
+    (tmp_path / "test" / "3rdparty" / "doctest").mkdir(parents=True)
+    (tmp_path / "test" / "3rdparty" / "doctest" / "doctest.h").write_text(
+        "#define DOCTEST 1\n", encoding="utf-8"
+    )
+    (tmp_path / "external").mkdir()
+    (tmp_path / "external" / "vendored.h").write_text("int vendored();\n", encoding="utf-8")
     (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
     (tmp_path / "app.min.js").write_text("var a=1;", encoding="utf-8")
     (tmp_path / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n")

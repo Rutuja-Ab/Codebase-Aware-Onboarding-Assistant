@@ -4,16 +4,41 @@ import logging
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
+from fastapi.staticfiles import StaticFiles
 
+from app.api.auth import build_auth_router
+from app.api.conversations import build_conversations_router
+from app.api.dependencies import SESSION_COOKIE_NAME
+from app.api.guides import build_guides_router
 from app.api.health import ReadinessChecker, build_health_router
-from app.core.config import Settings, load_settings
+from app.api.jobs import build_jobs_router
+from app.api.repos import build_repos_router
+from app.api.usage import build_usage_router
+from app.core.config import AppEnv, Settings, load_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.middleware import (
+    apply_security_headers,
+    check_abuse_throttle,
+    check_body_size_limit,
+    check_csrf_headers,
+    expand_local_dev_origins,
+    normalize_origin,
+)
+from app.core.ratelimit import SlidingWindowRateLimiter
 from app.core.request_context import reset_request_id, set_request_id
+from app.core.security import hash_session_token
 from app.db.readiness import check_database_readiness, verify_startup_embedding_dimension
 from app.db.session import create_db_engine, create_session_factory
+from app.providers.embeddings.base import EmbeddingClient
+from app.providers.github.base import GitHubClient
+from app.providers.github.oauth import GitHubOAuthClient
+from app.providers.llm.base import LLMClient
+from app.repositories.sessions import get_session_by_token_hash
+from app.services.answering.conversation_service import ConversationTurnTracker
 
 logger = logging.getLogger(__name__)
 _MAX_INCOMING_REQUEST_ID_LENGTH = 64
@@ -30,6 +55,12 @@ def _resolve_request_id(raw_header: str | None) -> str:
 def create_app(
     settings: Settings | None = None,
     readiness_check: ReadinessChecker | None = None,
+    oauth_client: GitHubOAuthClient | None = None,
+    github_client: GitHubClient | None = None,
+    embedding_client: EmbeddingClient | None = None,
+    llm_client: LLMClient | None = None,
+    rate_limiter: SlidingWindowRateLimiter | None = None,
+    frontend_dist_dir: Path | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application.
 
@@ -58,6 +89,28 @@ def create_app(
     app.state.settings = resolved_settings
     app.state.db_engine = engine
     app.state.session_factory = create_session_factory(engine)
+    app.state.rate_limiter = rate_limiter or SlidingWindowRateLimiter()
+    app.state.active_conversations = ConversationTurnTracker()
+    if oauth_client is not None:
+        app.state.oauth_client = oauth_client
+    if github_client is not None:
+        app.state.github_client = github_client
+    if embedding_client is not None:
+        app.state.embedding_client = embedding_client
+    if llm_client is not None:
+        app.state.llm_client = llm_client
+
+    allowed_origin = normalize_origin(resolved_settings.app_base_url)
+    is_prod = resolved_settings.app_env == AppEnv.PROD
+    allowed_origins = expand_local_dev_origins(allowed_origin, is_prod=is_prod)
+
+    def _resolve_throttle_user_id(request: Request) -> str | None:
+        raw_cookie = request.cookies.get(SESSION_COOKIE_NAME)
+        if not raw_cookie or not raw_cookie.strip():
+            return None
+        with app.state.session_factory() as db_sess:
+            row = get_session_by_token_hash(db_sess, token_hash=hash_session_token(raw_cookie))
+            return str(row.user_id) if row is not None and row.user_id is not None else None
 
     @app.middleware("http")
     async def request_context_middleware(
@@ -69,8 +122,27 @@ def create_app(
         token = set_request_id(request_id)
         started = time.perf_counter()
         try:
-            response = await call_next(request)
+            body_error = await check_body_size_limit(
+                request,
+                max_body_kb=resolved_settings.max_request_body_kb,
+            )
+            if body_error is not None:
+                response = body_error
+            else:
+                throttle_error = check_abuse_throttle(
+                    request,
+                    limiter=app.state.rate_limiter,
+                    settings=resolved_settings,
+                    caller_user_id=_resolve_throttle_user_id(request),
+                )
+                if throttle_error is not None:
+                    response = throttle_error
+                else:
+                    csrf_error = check_csrf_headers(request, allowed_origins=allowed_origins)
+                    response = csrf_error if csrf_error is not None else await call_next(request)
+
             response.headers["X-Request-ID"] = request_id
+            apply_security_headers(response, is_prod=is_prod, path=request.url.path)
             latency_ms = round((time.perf_counter() - started) * 1000, 2)
             logger.info(
                 "Request completed",
@@ -85,6 +157,20 @@ def create_app(
         finally:
             reset_request_id(token)
 
-    register_exception_handlers(app)
+    dist_dir = frontend_dist_dir or (Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    has_spa_dist = (dist_dir / "index.html").is_file()
+    register_exception_handlers(app, spa_dist_dir=dist_dir if has_spa_dist else None)
     app.include_router(build_health_router(readiness_check=effective_readiness_check))
+    app.include_router(build_auth_router())
+    app.include_router(build_repos_router())
+    app.include_router(build_conversations_router())
+    app.include_router(build_guides_router())
+    app.include_router(build_jobs_router())
+    app.include_router(build_usage_router())
+
+    if has_spa_dist:
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets_dir), name="spa-assets")
+
     return app

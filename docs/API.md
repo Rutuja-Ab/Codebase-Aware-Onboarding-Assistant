@@ -131,6 +131,7 @@ Paths are relative to `/api/v1` unless noted.
 | POST | `/repos/{repo_id}/reindex` | O | Enqueue an incremental re-index | 202 |
 | GET | `/repos/{repo_id}/starter-questions` | O/Sample | 3–5 suggested questions for an empty chat (API-7) | 200 |
 | GET | `/jobs/{job_id}` | O | Job progress (polled by the UI) | 200 |
+| POST | `/jobs/{job_id}/cancel` | O | Stop an active queued or running job safely | 200 |
 | POST | `/jobs/{job_id}/retry` | O | Retry a failed job as a **new** job (API-2) | 202 |
 
 ### 4.4 Conversations and Q&A
@@ -240,6 +241,7 @@ Hard delete of the repo and everything beneath it (DATABASE §4). Returns 204. I
 ### 7.4 `POST /repos/{repo_id}/reindex`, jobs
 - **Re-index:** no body. Requires status `ready` (`repo_not_ready` 409), no active job (`job_in_progress` 409), and the cooldown (`reindex_cooldown` 429 with `retry_after`). Returns `202 { "job": Job }`.
 - **`GET /jobs/{job_id}`:** polled while a job is active (the UI polls every few seconds and stops when status is `succeeded` or `failed`).
+- **`POST /jobs/{job_id}/cancel`:** stops a **queued** or **running** job owned by the caller (`job_not_cancelable` 409 otherwise). Marks the job `failed` with `error.code = "job_canceled"`, cleans up staged chunks, and leaves any existing `ready` index intact. Returns `200 { "job": Job }`.
 - **`POST /jobs/{job_id}/retry`:** allowed only for a **failed** job that is the latest job of its repo (`job_not_retryable` 409 otherwise). Creates a new job of the same type and returns `202 { "job": Job }`.
 
 ### 7.5 Conversations and the streamed answer
@@ -319,6 +321,7 @@ Hard delete of the repo and everything beneath it (DATABASE §4). Returns 204. I
 | 409 | `repo_already_added` | Duplicate repo for this user | No |
 | 409 | `repo_limit_reached` | Per-user repo limit reached (no time-based reset) | After deleting a repo |
 | 409 | `job_not_retryable` | Job is not a failed latest job | No |
+| 409 | `job_not_cancelable` | Job is already finished (`succeeded` or `failed`) | No |
 | 413 | `payload_too_large` | Body over 64 KB | No |
 | 422 | `validation_error`, `repo_url_invalid`, `repo_not_found_on_github`, `repo_not_public`, `repo_too_large` | Input or repo not acceptable | No |
 | 429 | `quota_exceeded` | Daily question or guide limit. `details.limit`, `details.resets_at`. | After reset |
@@ -336,7 +339,7 @@ Codes are stable. New codes may be added. Existing meanings do not change within
 | Request type | Safe to retry automatically? |
 |---|---|
 | `GET` | Yes |
-| `PUT feedback`, `DELETE`, `POST logout` | Yes (idempotent in effect) |
+| `PUT feedback`, `DELETE`, `POST logout`, `POST /jobs/{id}/cancel` | Yes (idempotent in effect) |
 | `POST /repos`, `/reindex`, `/guides`, `/jobs/{id}/retry` | Safe, because duplicates produce `repo_already_added` or `job_in_progress` instead of duplicate work. Still prefer manual retry. |
 | `POST /conversations/{id}/messages` | **No.** Retry only through the user's explicit "Try again". |
 

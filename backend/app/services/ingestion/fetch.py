@@ -21,16 +21,14 @@ class FetchedRepository:
     files: list[SourceFile]
 
 
-def fetch_repository_files(
+def fetch_validated_metadata(
     github: GitHubClient,
     *,
     owner: str,
     name: str,
-    max_source_files: int = 2000,
     max_source_mb: int = 50,
-    temp_parent_dir: Path | None = None,
-) -> FetchedRepository:
-    """Fetch metadata, download archive at head SHA, safely extract, filter, and clean up."""
+) -> RepoMetadata:
+    """Fetch GitHub metadata and verify public visibility and early size cap."""
     metadata = github.get_repo_metadata(owner=owner, name=name)
     if metadata.is_private:
         raise ValidationDomainError(
@@ -44,6 +42,26 @@ def fetch_repository_files(
             code=ErrorCode.REPO_TOO_LARGE,
             message=f"Repository {owner}/{name} exceeds size cap before download.",
         )
+    return metadata
+
+
+def fetch_repository_files(
+    github: GitHubClient,
+    *,
+    owner: str,
+    name: str,
+    max_source_files: int = 2000,
+    max_source_mb: int = 50,
+    temp_parent_dir: Path | None = None,
+    metadata: RepoMetadata | None = None,
+) -> FetchedRepository:
+    """Fetch metadata, download archive at head SHA, safely extract, filter, and clean up."""
+    resolved_metadata = metadata or fetch_validated_metadata(
+        github,
+        owner=owner,
+        name=name,
+        max_source_mb=max_source_mb,
+    )
 
     with tempfile.TemporaryDirectory(prefix="rag_fetch_", dir=temp_parent_dir) as tmp_root:
         tmp_path = Path(tmp_root)
@@ -51,9 +69,9 @@ def fetch_repository_files(
         extract_dir = tmp_path / "extracted"
 
         github.download_archive(
-            owner=metadata.owner,
-            name=metadata.name,
-            sha=metadata.head_sha,
+            owner=resolved_metadata.owner,
+            name=resolved_metadata.name,
+            sha=resolved_metadata.head_sha,
             dest_path=archive_path,
         )
         repo_root = safe_extract_tarball(archive_path, extract_dir)
@@ -63,4 +81,4 @@ def fetch_repository_files(
             max_source_mb=max_source_mb,
         )
 
-    return FetchedRepository(metadata=metadata, files=files)
+    return FetchedRepository(metadata=resolved_metadata, files=files)

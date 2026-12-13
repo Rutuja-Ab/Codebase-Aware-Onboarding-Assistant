@@ -8,13 +8,16 @@ from sqlalchemy.orm import Session
 from app.core.errors import ErrorCode, ValidationDomainError
 from app.providers.embeddings.base import EmbeddingClient
 from app.repositories.chunks import (
+    get_linked_cpp_chunks,
     search_chunks_keyword,
     search_chunks_symbol,
     search_chunks_vector,
 )
 from app.services.retrieval.assembler import AssembledContext, assemble_context
-from app.services.retrieval.fusion import DEFAULT_RRF_K, reciprocal_rank_fusion
+from app.services.retrieval.fusion import DEFAULT_RRF_K, FusedChunk, reciprocal_rank_fusion
 from app.services.retrieval.intent import classify_query_intent, source_type_weights
+
+_CPP_LINK_SEED_LIMIT = 5
 
 
 def retrieve_context(
@@ -77,6 +80,28 @@ def retrieve_context(
         k=rrf_k,
         source_weights=weights,
     )
+
+    cpp_seeds = [entry.chunk for entry in fused[:_CPP_LINK_SEED_LIMIT] if entry.chunk.language == "cpp"]
+    if cpp_seeds:
+        linked_map = get_linked_cpp_chunks(
+            session,
+            repo_id=repo_id,
+            seed_chunks=cpp_seeds,
+            source_types=source_types,
+            path_prefix=path_prefix,
+        )
+        expanded: list[FusedChunk] = []
+        for entry in fused:
+            expanded.append(entry)
+            for idx, linked_chunk in enumerate(linked_map.get(entry.chunk.id, []), start=1):
+                expanded.append(
+                    FusedChunk(
+                        chunk=linked_chunk,
+                        score=entry.score * (1.0 - 0.01 * idx),
+                        channel_ranks={"linked_cpp": idx},
+                    )
+                )
+        fused = expanded
 
     return assemble_context(
         fused,

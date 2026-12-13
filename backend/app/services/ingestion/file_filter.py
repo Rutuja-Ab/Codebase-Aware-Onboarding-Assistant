@@ -28,6 +28,11 @@ IGNORED_DIR_NAMES = frozenset(
         "coverage",
         "vendor",
         "third_party",
+        "thirdparty",
+        "third-party",
+        "3rdparty",
+        "external",
+        "deps",
         ".next",
         ".nuxt",
     }

@@ -1,0 +1,9 @@
+Recent conversation turns:
+<conversation_history>
+{history_blocks}
+</conversation_history>
+
+Follow-up question:
+<followup_question>
+{question}
+</followup_question>

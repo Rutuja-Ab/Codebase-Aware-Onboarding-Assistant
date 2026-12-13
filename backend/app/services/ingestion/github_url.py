@@ -10,9 +10,14 @@ _GITHUB_OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$"
 _GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 
 
-def parse_github_repo_url(raw_url: str) -> tuple[str, str]:
+def parse_github_repo_url(
+    raw_url: str,
+    *,
+    allow_shorthand: bool = False,
+) -> tuple[str, str]:
     """Parse a public GitHub repository URL into validated (owner, name).
 
+    When allow_shorthand=True, also accepts 'owner/repo' without a URL scheme (API §7.1).
     Never returns a URL to fetch directly; callers must construct allowlisted API URLs.
     Raises ValidationDomainError(REPO_URL_INVALID) on malformed or non-GitHub URLs.
     """
@@ -22,6 +27,19 @@ def parse_github_repo_url(raw_url: str) -> tuple[str, str]:
             code=ErrorCode.REPO_URL_INVALID,
             message="Repository URL must not be empty.",
         )
+
+    if (
+        allow_shorthand
+        and "://" not in cleaned
+        and ":" not in cleaned
+        and "?" not in cleaned
+        and "#" not in cleaned
+        and "@" not in cleaned
+        and "\\" not in cleaned
+    ):
+        parts = [seg for seg in cleaned.split("/") if seg]
+        if len(parts) == 2 and not cleaned.startswith("/"):
+            cleaned = f"https://github.com/{parts[0]}/{parts[1]}"
 
     parsed = urlparse(cleaned)
     if parsed.scheme.lower() not in {"https", "http"}:
