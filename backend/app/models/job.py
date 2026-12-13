@@ -1,4 +1,4 @@
-"""ORM model for the jobs table (DATABASE §3.5, lean Phase 2 without guide_id FK)."""
+"""ORM model for the jobs table (DATABASE §3.5)."""
 
 import uuid
 from datetime import datetime
@@ -40,6 +40,11 @@ class Job(Base):
         UUID(as_uuid=True),
         ForeignKey("repositories.id", ondelete="CASCADE"),
         nullable=False,
+    )
+    guide_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("onboarding_guides.id", ondelete="SET NULL"),
+        nullable=True,
     )
     type: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False)
@@ -89,6 +94,7 @@ class Job(Base):
         ),
         CheckConstraint("attempt >= 0", name="attempt_nonneg"),
         CheckConstraint("max_attempts > 0", name="max_attempts_positive"),
+        CheckConstraint("guide_id IS NULL OR type = 'guide'", name="guide_id_requires_guide_type"),
         Index(
             "jobs_one_active_per_repo",
             "repo_id",

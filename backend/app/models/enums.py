@@ -79,3 +79,45 @@ class ItemState(StrEnum):
     OPEN = "open"
     CLOSED = "closed"
     MERGED = "merged"
+
+
+class UsageSubjectType(StrEnum):
+    """Caller identity category for usage_counters (DATABASE §3.12)."""
+
+    USER = "user"
+    IP = "ip"
+
+
+class UsageLimitType(StrEnum):
+    """Daily metered quota kind for usage_counters (DATABASE §3.12)."""
+
+    QUESTION = "question"
+    GUIDE = "guide"
+
+
+class MessageRole(StrEnum):
+    """Speaker role in a conversation message (DATABASE §3.8)."""
+
+    USER = "user"
+    ASSISTANT = "assistant"
+
+
+class MessageStatus(StrEnum):
+    """Completion state of a message (DATABASE §3.8)."""
+
+    COMPLETE = "complete"
+    INCOMPLETE = "incomplete"
+
+
+class FeedbackRating(StrEnum):
+    """Thumbs up/down feedback on an assistant message (DATABASE §3.10)."""
+
+    HELPFUL = "helpful"
+    NOT_HELPFUL = "not_helpful"
+
+
+class GuideStatus(StrEnum):
+    """Generation status of an onboarding guide (DATABASE §3.11)."""
+
+    GENERATING = "generating"
+    COMPLETE = "complete"
