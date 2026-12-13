@@ -13,6 +13,10 @@ from app.repositories.jobs import fail_job, start_job, succeed_job, update_job_s
 
 logger = logging.getLogger(__name__)
 
+class RepositoryDeletedCancellation(Exception):
+    """Raised when a running job detects that its parent repository was deleted."""
+
+
 StageStep = tuple[JobStage, Callable[[], None]]
 
 
@@ -32,6 +36,9 @@ def run_job_stages(
         for stage, step_fn in stages:
             update_job_stage(session, job=job, stage=stage)
             step_fn()
+    except RepositoryDeletedCancellation:
+        logger.info("Job canceled because parent repository was deleted", extra={"job_id": str(job.id)})
+        raise
     except ProviderError as exc:
         logger.warning(
             "Job failed on provider error",

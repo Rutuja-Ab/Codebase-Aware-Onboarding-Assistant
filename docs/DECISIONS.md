@@ -82,3 +82,12 @@ Apply exactly these, nothing else. Mention each in the task report.
 
 - **Change:** Selected `gemini-3.8-flash` as the default `LLM_MODEL` for `GeminiLLMClient` and CLI `ask` (per D5: *"chosen at Phase 9. Exact model name recorded in the README"*).
 - **Reason:** Verified active via `/v1beta/models` on the project API key (`gemini-2.5-flash` returned HTTP 404 due to deprecation).
+
+---
+
+## 2026-12-13: C++ eval repository (`Tessil/ordered-map`) & pre-deployment Docker/loopback notes
+
+- **C++ eval/sample target:** Confirmed `Tessil/ordered-map` (`eval/questions/tessil_ordered_map.json`, 15 questions) as the C++ evaluation repository (tree-sitter C++ chunking yielded `812` AST chunks across `19` files vs. `179` naive chunks at commit `88b7a58f5e9be7f87998bbcbdd3865023738ef92`).
+- **Docker multi-stage packaging:** Updated `backend/Dockerfile` and `docker-compose.yml` to build `frontend/dist` inside a `node:22-alpine` stage and copy it into `/repo/frontend/dist` alongside `/repo/backend`, matching `backend/app/main.py` SPA resolution.
+- **Dev loopback origin allowance:** In non-`prod` environments (`APP_ENV=dev`/`test`), `expand_local_dev_origins` allows `http://localhost:<port>` <-> `http://127.0.0.1:<port>` loopback variants for CSRF origin validation; `prod` enforces the exact configured `APP_BASE_URL` origin.
+- **Deferred item (`react-router-dom`):** Kept `react-router-dom@^6.28.0` pending owner approval for a major bump to `v7`, and documented the `npm audit --omit=dev` advisory transparently in `README.md`.

@@ -2,7 +2,7 @@
 
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -89,6 +89,7 @@ def _evaluate_strategy(
     max_source_files: int,
     max_source_mb: int,
     embed_batch_size: int,
+    cpp_extensions: Sequence[str] | None = None,
 ) -> tuple[str, StrategyEvalSummary]:
     logger.info(
         "Starting evaluation indexing: repo=%s/%s strategy=%s",
@@ -111,6 +112,7 @@ def _evaluate_strategy(
         embedder=embedder,
         embedding_model=config.embedding_model,
         chunk_max_tokens=config.chunk_max_tokens,
+        cpp_extensions=cpp_extensions,
         max_source_files=max_source_files,
         max_source_mb=max_source_mb,
         embed_batch_size=embed_batch_size,
@@ -158,6 +160,7 @@ def run_ast_vs_naive_eval(
     embedder: EmbeddingClient,
     embedding_model: str,
     chunk_max_tokens: int = 512,
+    cpp_extensions: Sequence[str] | None = None,
     max_source_files: int = 2000,
     max_source_mb: int = 50,
     embed_batch_size: int = 32,
@@ -193,6 +196,7 @@ def run_ast_vs_naive_eval(
         max_source_files=max_source_files,
         max_source_mb=max_source_mb,
         embed_batch_size=embed_batch_size,
+        cpp_extensions=cpp_extensions,
     )
     if on_strategy_complete is not None:
         on_strategy_complete()
@@ -209,6 +213,7 @@ def run_ast_vs_naive_eval(
         max_source_files=max_source_files,
         max_source_mb=max_source_mb,
         embed_batch_size=embed_batch_size,
+        cpp_extensions=cpp_extensions,
     )
     if on_strategy_complete is not None:
         on_strategy_complete()

@@ -40,6 +40,18 @@ def test_load_eval_questions_reads_pallets_itsdangerous_set() -> None:
     assert "src/itsdangerous/signer.py" in questions[0].expected_files
 
 
+def test_load_eval_questions_reads_tessil_ordered_map_cpp_set() -> None:
+    questions_path = (
+        Path(__file__).resolve().parents[3] / "eval" / "questions" / "tessil_ordered_map.json"
+    )
+    repo_name, questions = load_eval_questions(questions_path)
+
+    assert repo_name == "Tessil/ordered-map"
+    assert len(questions) == 15
+    assert questions[0].id == "q01"
+    assert "include/tsl/ordered_hash.h" in questions[0].expected_files
+
+
 def test_eval_runner_compares_ast_vs_naive_and_writes_reports(
     db_session: Session,
     tmp_path: Path,

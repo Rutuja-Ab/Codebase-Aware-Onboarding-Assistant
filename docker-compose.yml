@@ -17,8 +17,11 @@ services:
 
   app:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
     depends_on:
       db:
         condition: service_healthy
@@ -26,14 +29,17 @@ services:
       APP_ENV: ${APP_ENV:-dev}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://rag:rag_dev_password@db:5432/rag}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag_dev_password}@db:5432/${POSTGRES_DB:-rag}}
     ports:
       - "8000:8000"
 
   worker:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
     command: ["python", "-m", "app.worker"]
     depends_on:
       db:
@@ -42,7 +48,7 @@ services:
       APP_ENV: ${APP_ENV:-dev}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://rag:rag_dev_password@db:5432/rag}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag_dev_password}@db:5432/${POSTGRES_DB:-rag}}
 
 volumes:
   pgdata:
