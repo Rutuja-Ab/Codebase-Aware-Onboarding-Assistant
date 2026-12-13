@@ -2,11 +2,12 @@
 
 import logging
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.request_context import get_request_id, reset_request_id, set_request_id
@@ -29,6 +30,7 @@ class ErrorCode(StrEnum):
     REPO_ALREADY_ADDED = "repo_already_added"
     REPO_LIMIT_REACHED = "repo_limit_reached"
     JOB_NOT_RETRYABLE = "job_not_retryable"
+    JOB_NOT_CANCELABLE = "job_not_cancelable"
     PAYLOAD_TOO_LARGE = "payload_too_large"
     VALIDATION_ERROR = "validation_error"
     REPO_URL_INVALID = "repo_url_invalid"
@@ -249,8 +251,14 @@ def build_error_response(
     )
 
 
-def register_exception_handlers(app: FastAPI) -> None:
+def register_exception_handlers(
+    app: FastAPI,
+    *,
+    spa_dist_dir: Path | None = None,
+) -> None:
     """Register the single global mapping from exceptions to the API error envelope."""
+    resolved_spa_dist = spa_dist_dir.resolve() if spa_dist_dir is not None else None
+    spa_index_html = (resolved_spa_dist / "index.html") if resolved_spa_dist is not None else None
 
     @app.exception_handler(AppError)
     async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
@@ -295,8 +303,28 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(
-        _request: Request, exc: StarletteHTTPException
-    ) -> JSONResponse:
+        request: Request, exc: StarletteHTTPException
+    ) -> Response:
+        if (
+            exc.status_code == status.HTTP_404_NOT_FOUND
+            and resolved_spa_dist is not None
+            and spa_index_html is not None
+            and spa_index_html.is_file()
+            and request.method.upper() == "GET"
+        ):
+            req_path = request.url.path
+            if (
+                req_path != "/api"
+                and not req_path.startswith("/api/")
+                and req_path not in ("/healthz", "/readyz")
+            ):
+                rel = req_path.lstrip("/")
+                if rel:
+                    candidate = (resolved_spa_dist / rel).resolve()
+                    if candidate.is_relative_to(resolved_spa_dist) and candidate.is_file():
+                        return FileResponse(candidate)
+                return FileResponse(spa_index_html)
+
         if exc.status_code == status.HTTP_404_NOT_FOUND:
             return build_error_response(
                 http_status=status.HTTP_404_NOT_FOUND,

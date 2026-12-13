@@ -79,8 +79,16 @@ def test_rate_limit_error_sets_retry_after_header_and_details() -> None:
 
 def test_validation_and_malformed_json_use_error_envelope() -> None:
     client = _create_test_client()
+    csrf_headers = {
+        "X-Requested-By": "web-app",
+        "Origin": "http://localhost:8000",
+    }
 
-    bad_field = client.post("/_test/validate", json={"count": "not-an-int"})
+    bad_field = client.post(
+        "/_test/validate",
+        json={"count": "not-an-int"},
+        headers=csrf_headers,
+    )
     assert bad_field.status_code == 422
     assert bad_field.json()["error"]["code"] == "validation_error"
     assert bad_field.json()["error"]["details"]["fields"][0]["field"] == "count"
@@ -88,7 +96,7 @@ def test_validation_and_malformed_json_use_error_envelope() -> None:
     bad_json = client.post(
         "/_test/validate",
         content="{broken",
-        headers={"Content-Type": "application/json"},
+        headers={**csrf_headers, "Content-Type": "application/json"},
     )
     assert bad_json.status_code == 400
     assert bad_json.json()["error"]["code"] == "invalid_request"
