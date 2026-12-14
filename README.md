@@ -2,7 +2,7 @@
 
 Ask natural-language questions about public GitHub repositories and get grounded, streaming answers backed by AST-aware code chunks (Python & C++), hybrid retrieval, verified source citations, onboarding guides, and a Chunk Inspector UI.
 
-> **Status:** MVP feature implementation (Phases 1–21 & 23), **CodeTrace v1.2** React/TypeScript UI, worker polling & stale-job recovery, and multi-stage Docker packaging are complete and verified by offline + Postgres tests. Phase 22 live C++ naive comparison and live `eval-quality` (plus Phase 24 live hosting/backups/restore drill) remain pending Gemini Free Tier daily quota reset / billing key and owner review.
+> **Status:** MVP feature implementation (Phases 1–21 & 23), **CodeTrace v1.2** React/TypeScript UI, Python & C++ AST-vs-naive evaluations (`pallets/itsdangerous` & `Tessil/ordered-map`), worker polling & stale-job recovery, and multi-stage Docker packaging are complete and verified. Live `eval-quality` (requiring >20 LLM calls vs. Free Tier's `20/day` limit on `gemini-3.8-flash`) and Phase 24 live hosting/backups/restore drill remain pending quota/billing and owner deployment.
 
 ---
 
@@ -125,17 +125,18 @@ Ask natural-language questions about public GitHub repositories and get grounded
 | Repository | Language | Scope / Status | AST File Hit-Rate | AST Symbol Hit-Rate | Naive File Hit-Rate | Naive Symbol Hit-Rate | Report |
 |---|---|---|---|---|---|---|---|
 | `pallets/itsdangerous` | Python | 15 questions, commit `672971d6` (`208` AST / `87` naive chunks) — **Complete** | **100.0%** | **100.0%** | 100.0% | 100.0% | [pallets_itsdangerous_ast_vs_naive.md](eval/reports/pallets_itsdangerous_ast_vs_naive.md) |
-| `Tessil/ordered-map` | C++ | 15 questions, commit `88b7a58f` (`812` AST / `179` naive chunks) — **Partial (quota blocked)** | AST run executed (`812` chunks indexed & queried) | Pending full comparison report | Naive stopped at `25/179` (`HTTP 429` daily quota) | Pending full comparison report | Pending re-run after quota reset |
+| `Tessil/ordered-map` | C++ | 15 questions, commit `88b7a58f` (`812` AST / `179` naive chunks) — **Complete** | **100.0%** | **93.3%** | 100.0% | 0.0% | [Tessil_ordered-map_ast_vs_naive.md](eval/reports/Tessil_ordered-map_ast_vs_naive.md) |
 
 > **Configuration:** `gemini-embedding-001` (`EMBEDDING_DIM=768`), `LLM_MODEL=gemini-3.8-flash`, `CHUNK_MAX_TOKENS=512`, `top_k_vector=20`, `top_k_keyword=20`, `top_k_symbol=20`, `RETR_CONTEXT_TOKEN_BUDGET=6000`, `rrf_k=60`.
 
-- **Citation validity & live injection gate (`eval-quality`):** Offline integration tests verify `eval-quality` report generation, citation handle stripping, and prompt-injection handling (`eval/injection/`). Full live Gemini execution across 20 questions (`pallets/itsdangerous:10` + `Tessil/ordered-map:10`) + owner 20-answer spot-check awaits Gemini Free Tier daily embedding quota reset or a billed key.
+- **Key finding (C++ `Tessil/ordered-map`):** AST-aware chunking achieved **`93.3%` symbol hit-rate vs. `0.0%` for the naive fixed-token baseline (`+93.3%` delta)** because `tree-sitter-cpp` keeps template/class/method boundaries intact with `qualified_symbol_name` headers (`tsl::ordered_map::...`), whereas naive token windows fragment C++ headers across boundaries without symbol metadata.
+- **Citation validity & live injection gate (`eval-quality`):** Offline integration tests verify `eval-quality` report generation, citation handle stripping, and prompt-injection handling (`eval/injection/`). Full 20-question + 1-injection live `eval-quality` (`21` LLM calls) hit Gemini Free Tier's `20 requests/day` limit on `gemini-3.8-flash` (`generate_content_free_tier_requests`); completing it + the 20-answer owner spot-check requires either splitting into `9+9` calls after reset or using a billed key.
 
 ---
 
 ## Known Limitations & Tradeoffs
 
-- **Gemini Free Tier daily embedding cap (`EmbedContentRequestsPerDayPerProjectPerModel-FreeTier`):** Free-tier `gemini-embedding-001` enforces both TPM/RPM pacing and a daily project request cap. `pallets/itsdangerous` (`208` AST + `87` naive chunks) fits cleanly within one run, whereas multi-repo C++ baselines (`Tessil/ordered-map`: `812` AST + `179` naive chunks) can hit the daily cap unless embeddings are already cached or a Tier-1/billing key is used.
+- **Gemini Free Tier daily caps (`20` LLM RPD on `gemini-3.8-flash`, project RPD on `gemini-embedding-001`):** Free-tier `gemini-3.8-flash` allows `20` `generateContent` requests/day, and `gemini-embedding-001` enforces both RPM/TPM pacing and a daily project request cap. Live multi-repo `eval-quality` (`21` calls) exceeds the single-day Free Tier LLM allowance without a Tier-1/billing key or split runs.
 - **Compact-repo AST vs. naive tie on `pallets/itsdangerous`:** Because `pallets/itsdangerous` is compact and `RETR_CONTEXT_TOKEN_BUDGET=6000` with `top_k=20` per channel retrieves most of the matching file, both AST and naive score 100% on `pallets_itsdangerous.json`. Larger codebases or stricter token budgets separate AST boundary preservation from naive fixed-window cuts.
 - **Frontend router dependency advisory (`react-router-dom@^6.28.0`):** `npm audit --omit=dev` flags two advisories in `react-router-dom@6.28.0` (moderate/high, patched in `v7`). Kept on `6.x` until a separate owner-approved major upgrade to `v7`.
 - **Resumable failed-job staged chunks:** Failed jobs retain partial `staged` chunk progress in the DB for inspection until `cleanup` purges them, whereas hash-based embedding reuse (`get_published_embeddings_by_hash`) intentionally reads only `published` chunks so unvalidated embeddings never leak into another job.

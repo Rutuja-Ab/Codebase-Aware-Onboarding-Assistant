@@ -504,8 +504,8 @@ def _run_eval_quality(args: argparse.Namespace) -> int:
     llm = GeminiLLMClient(
         api_key=settings.llm_api_key,
         model=settings.llm_model or "gemini-3.8-flash",
-        timeout_seconds=max(float(settings.llm_timeout_seconds), 60.0),
-        max_retries=settings.llm_max_retries,
+        timeout_seconds=max(float(settings.llm_timeout_seconds), 120.0),
+        max_retries=max(settings.llm_max_retries, 4),
         max_concurrency=settings.llm_max_concurrency,
     )
 

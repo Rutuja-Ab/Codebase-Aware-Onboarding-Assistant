@@ -154,3 +154,68 @@ def test_gemini_3_flash_sets_low_thinking_level_and_skips_thought_parts() -> Non
         }
     finally:
         client.close()
+
+
+def test_gemini_llm_fails_fast_on_daily_quota_and_caps_retry_delay() -> None:
+    sleeps: list[float] = []
+    attempts = 0
+
+    def daily_handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "code": 429,
+                    "message": "Generate content requests per day limit exceeded on Free Tier.",
+                    "details": [
+                        {
+                            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                            "violations": [
+                                {"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}
+                            ],
+                        },
+                        {
+                            "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                            "retryDelay": "18222s",
+                        },
+                    ],
+                }
+            },
+        )
+
+    client = GeminiLLMClient(
+        api_key="fake-llm-key",
+        max_retries=4,
+        transport=httpx.MockTransport(daily_handler),
+        sleep_fn=sleeps.append,
+    )
+    try:
+        with pytest.raises(PermanentProviderError) as exc_info:
+            client.generate(system_prompt="Rules", user_prompt="Question")
+        assert exc_info.value.is_transient is False
+        assert attempts == 1
+        assert sleeps == []
+    finally:
+        client.close()
+
+    # Transient rate limits sleep up to the 65s safety cap rather than hours.
+    client_rpm = GeminiLLMClient(
+        api_key="fake-llm-key",
+        max_retries=1,
+        transport=httpx.MockTransport(
+            lambda _r: httpx.Response(
+                429,
+                headers={"Retry-After": "999"},
+                json={"error": {"message": "Rate limit per minute"}},
+            )
+        ),
+        sleep_fn=sleeps.append,
+    )
+    try:
+        with pytest.raises(TransientProviderError):
+            client_rpm.generate(system_prompt="Rules", user_prompt="Question")
+        assert sleeps == [65.0]
+    finally:
+        client_rpm.close()

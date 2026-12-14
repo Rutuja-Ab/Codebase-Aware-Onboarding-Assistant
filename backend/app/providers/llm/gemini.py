@@ -1,8 +1,8 @@
 """Gemini REST LLM client supporting generate and SSE streaming (D5, API §10.2)."""
 
 import json
+import logging
 import random
-import re
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -11,11 +11,16 @@ import httpx
 
 from app.core.errors import ErrorCode
 from app.providers.errors import PermanentProviderError, TransientProviderError
+from app.providers.gemini_rate_limit import (
+    MAX_RATE_LIMIT_WAIT_SECONDS,
+    extract_gemini_rate_limit_info,
+)
 from app.providers.llm.base import LLMResponse
+
+logger = logging.getLogger(__name__)
 
 _GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 _DEFAULT_FLASH_MODEL = "gemini-3.8-flash"
-_RETRY_DELAY_RE = re.compile(r"^(\d+(?:\.\d+)?)s$")
 
 
 class GeminiLLMClient:
@@ -98,7 +103,18 @@ class GeminiLLMClient:
                     return _parse_generate_response(response, fallback_model=self._model)
 
                 if response.status_code == 429 or response.status_code >= 500:
-                    retry_after = _extract_retry_after(response)
+                    retry_after, rate_limit_reason, is_daily_quota = (
+                        extract_gemini_rate_limit_info(response)
+                    )
+                    if response.status_code == 429 and is_daily_quota:
+                        logger.error(
+                            "Gemini LLM daily quota exhausted (HTTP 429)%s",
+                            f": {rate_limit_reason}" if rate_limit_reason else ".",
+                        )
+                        raise PermanentProviderError(
+                            code=ErrorCode.LLM_UNAVAILABLE,
+                            message="Gemini LLM daily quota exhausted (HTTP 429).",
+                        )
                     last_error = TransientProviderError(
                         code=ErrorCode.LLM_UNAVAILABLE,
                         message=f"Gemini LLM API temporary failure (HTTP {response.status_code}).",
@@ -136,7 +152,18 @@ class GeminiLLMClient:
                     with self._client.stream("POST", url, json=payload, headers=headers) as response:
                         if response.status_code == 429 or response.status_code >= 500:
                             response.read()
-                            retry_after = _extract_retry_after(response)
+                            retry_after, rate_limit_reason, is_daily_quota = (
+                                extract_gemini_rate_limit_info(response)
+                            )
+                            if response.status_code == 429 and is_daily_quota:
+                                logger.error(
+                                    "Gemini LLM daily quota exhausted (HTTP 429)%s",
+                                    f": {rate_limit_reason}" if rate_limit_reason else ".",
+                                )
+                                raise PermanentProviderError(
+                                    code=ErrorCode.LLM_UNAVAILABLE,
+                                    message="Gemini LLM daily quota exhausted (HTTP 429).",
+                                )
                             last_error = TransientProviderError(
                                 code=ErrorCode.LLM_UNAVAILABLE,
                                 message=(
@@ -194,7 +221,7 @@ class GeminiLLMClient:
 
     def _sleep_backoff(self, attempt: int, *, retry_after: float | None) -> None:
         if retry_after is not None:
-            self._sleep_fn(max(1.0, retry_after))
+            self._sleep_fn(min(max(1.0, retry_after), MAX_RATE_LIMIT_WAIT_SECONDS))
             return
         base = 0.5 * (2**attempt)
         jitter = random.uniform(0.0, 0.25 * base)
@@ -296,31 +323,3 @@ def _iter_sse_text_chunks(response: httpx.Response) -> Iterator[str]:
             piece = _extract_candidate_text(payload)
             if piece:
                 yield piece
-
-
-def _extract_retry_after(response: httpx.Response) -> float | None:
-    raw_retry = response.headers.get("Retry-After")
-    if raw_retry:
-        stripped = raw_retry.strip()
-        if stripped.isdigit():
-            return float(int(stripped))
-    try:
-        payload = response.json()
-    except ValueError:
-        return None
-    if not isinstance(payload, dict):
-        return None
-    error = payload.get("error")
-    if not isinstance(error, dict):
-        return None
-    details = error.get("details")
-    if not isinstance(details, list):
-        return None
-    for detail in details:
-        if isinstance(detail, dict):
-            raw_delay = detail.get("retryDelay")
-            if isinstance(raw_delay, str):
-                match = _RETRY_DELAY_RE.match(raw_delay.strip())
-                if match:
-                    return float(match.group(1))
-    return None
