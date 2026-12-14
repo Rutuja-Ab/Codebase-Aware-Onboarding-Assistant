@@ -2,8 +2,9 @@
 
 import json
 import logging
+import uuid
 from collections.abc import Callable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from app.repositories.repositories import get_or_create_system_repository
 from app.services.ingestion.pipeline import index_repository
 from app.services.retrieval.eval_metrics import (
     EvalQuestion,
+    ExpectedLineSpan,
     QuestionEvalResult,
     StrategyEvalSummary,
     evaluate_question_hits,
@@ -42,6 +44,15 @@ class EvalConfigSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class BudgetSweepPoint:
+    """AST vs naive metrics measured at a specific context_token_budget."""
+
+    context_token_budget: int
+    ast_summary: StrategyEvalSummary
+    naive_summary: StrategyEvalSummary
+
+
+@dataclass(frozen=True, slots=True)
 class EvalComparisonReport:
     """Side-by-side AST vs naive evaluation report for one repository and commit."""
 
@@ -51,6 +62,34 @@ class EvalComparisonReport:
     config: EvalConfigSnapshot
     ast_summary: StrategyEvalSummary
     naive_summary: StrategyEvalSummary
+    budget_sweep: list[BudgetSweepPoint] = field(default_factory=list)
+
+
+class _CachingQueryEmbedder:
+    """Cache embed_query results per question across strategies and token-budget sweeps."""
+
+    def __init__(self, inner: EmbeddingClient) -> None:
+        self._inner = inner
+        self._query_cache: dict[str, list[float]] = {}
+
+    @property
+    def dimension(self) -> int:
+        return self._inner.dimension
+
+    @property
+    def model_name(self) -> str:
+        return self._inner.model_name
+
+    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+        return self._inner.embed_texts(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        cached = self._query_cache.get(text)
+        if cached is not None:
+            return cached
+        vec = self._inner.embed_query(text)
+        self._query_cache[text] = vec
+        return vec
 
 
 def load_eval_questions(path: Path) -> tuple[str, list[EvalQuestion]]:
@@ -62,17 +101,55 @@ def load_eval_questions(path: Path) -> tuple[str, list[EvalQuestion]]:
     repo_name = str(raw["repo"]).strip()
     questions: list[EvalQuestion] = []
     for entry in raw["questions"]:
+        raw_spans = entry.get("expected_spans", [])
+        spans = tuple(
+            ExpectedLineSpan(
+                file_path=str(item["file_path"]),
+                start_line=int(item["start_line"]),
+                end_line=int(item["end_line"]),
+            )
+            for item in raw_spans
+        )
         questions.append(
             EvalQuestion(
                 id=str(entry["id"]),
                 question=str(entry["question"]),
                 expected_files=tuple(str(x) for x in entry.get("expected_files", [])),
                 expected_symbols=tuple(str(x) for x in entry.get("expected_symbols", [])),
+                expected_spans=spans,
             )
         )
     if not questions:
         raise ValueError(f"Eval question file has no questions: {path}")
     return repo_name, questions
+
+
+def _evaluate_queries_for_repo(
+    session: Session,
+    *,
+    repo_id: uuid.UUID,
+    strategy_label: str,
+    questions: list[EvalQuestion],
+    embedder: EmbeddingClient,
+    config: EvalConfigSnapshot,
+    budget_override: int | None = None,
+) -> StrategyEvalSummary:
+    budget = budget_override if budget_override is not None else config.context_token_budget
+    results: list[QuestionEvalResult] = []
+    for question in questions:
+        ctx = retrieve_context(
+            session,
+            repo_id=repo_id,
+            query=question.question,
+            embedder=embedder,
+            top_k_vector=config.top_k_vector,
+            top_k_keyword=config.top_k_keyword,
+            top_k_symbol=config.top_k_symbol,
+            context_token_budget=budget,
+            rrf_k=config.rrf_k,
+        )
+        results.append(evaluate_question_hits(question, ctx.items))
+    return summarize_eval(strategy_label, results)
 
 
 def _evaluate_strategy(
@@ -90,7 +167,7 @@ def _evaluate_strategy(
     max_source_mb: int,
     embed_batch_size: int,
     cpp_extensions: Sequence[str] | None = None,
-) -> tuple[str, StrategyEvalSummary]:
+) -> tuple[uuid.UUID, str, StrategyEvalSummary]:
     logger.info(
         "Starting evaluation indexing: repo=%s/%s strategy=%s",
         owner,
@@ -131,22 +208,15 @@ def _evaluate_strategy(
         index_res.chunks_total,
     )
 
-    results: list[QuestionEvalResult] = []
-    for question in questions:
-        ctx = retrieve_context(
-            session,
-            repo_id=repo.id,
-            query=question.question,
-            embedder=embedder,
-            top_k_vector=config.top_k_vector,
-            top_k_keyword=config.top_k_keyword,
-            top_k_symbol=config.top_k_symbol,
-            context_token_budget=config.context_token_budget,
-            rrf_k=config.rrf_k,
-        )
-        results.append(evaluate_question_hits(question, ctx.items))
-
-    return index_res.indexed_sha, summarize_eval(strategy.value, results)
+    summary = _evaluate_queries_for_repo(
+        session,
+        repo_id=repo.id,
+        strategy_label=strategy.value,
+        questions=questions,
+        embedder=embedder,
+        config=config,
+    )
+    return repo.id, index_res.indexed_sha, summary
 
 
 def run_ast_vs_naive_eval(
@@ -169,6 +239,7 @@ def run_ast_vs_naive_eval(
     top_k_symbol: int = 20,
     context_token_budget: int = 6000,
     rrf_k: int = DEFAULT_RRF_K,
+    sweep_budgets: Sequence[int] = (),
     on_strategy_complete: Callable[[], None] | None = None,
 ) -> EvalComparisonReport:
     """Index owner/name under both AST and naive strategies and compare hit-rates."""
@@ -182,8 +253,9 @@ def run_ast_vs_naive_eval(
         context_token_budget=context_token_budget,
         rrf_k=rrf_k,
     )
+    cached_embedder = _CachingQueryEmbedder(embedder)
 
-    ast_sha, ast_summary = _evaluate_strategy(
+    ast_repo_id, ast_sha, ast_summary = _evaluate_strategy(
         session,
         strategy=ChunkingStrategy.AST,
         owner=owner,
@@ -191,7 +263,7 @@ def run_ast_vs_naive_eval(
         default_branch=default_branch,
         questions=questions,
         github=github,
-        embedder=embedder,
+        embedder=cached_embedder,
         config=config,
         max_source_files=max_source_files,
         max_source_mb=max_source_mb,
@@ -200,7 +272,7 @@ def run_ast_vs_naive_eval(
     )
     if on_strategy_complete is not None:
         on_strategy_complete()
-    naive_sha, naive_summary = _evaluate_strategy(
+    naive_repo_id, naive_sha, naive_summary = _evaluate_strategy(
         session,
         strategy=ChunkingStrategy.NAIVE,
         owner=owner,
@@ -208,7 +280,7 @@ def run_ast_vs_naive_eval(
         default_branch=default_branch,
         questions=questions,
         github=github,
-        embedder=embedder,
+        embedder=cached_embedder,
         config=config,
         max_source_files=max_source_files,
         max_source_mb=max_source_mb,
@@ -222,6 +294,41 @@ def run_ast_vs_naive_eval(
             f"Controlled comparison violated: AST SHA {ast_sha} != naive SHA {naive_sha}"
         )
 
+    sweep_points: list[BudgetSweepPoint] = []
+    for budget in sweep_budgets:
+        if budget == context_token_budget:
+            sweep_points.append(
+                BudgetSweepPoint(
+                    context_token_budget=budget,
+                    ast_summary=ast_summary,
+                    naive_summary=naive_summary,
+                )
+            )
+            continue
+        sweep_points.append(
+            BudgetSweepPoint(
+                context_token_budget=budget,
+                ast_summary=_evaluate_queries_for_repo(
+                    session,
+                    repo_id=ast_repo_id,
+                    strategy_label="ast",
+                    questions=questions,
+                    embedder=cached_embedder,
+                    config=config,
+                    budget_override=budget,
+                ),
+                naive_summary=_evaluate_queries_for_repo(
+                    session,
+                    repo_id=naive_repo_id,
+                    strategy_label="naive",
+                    questions=questions,
+                    embedder=cached_embedder,
+                    config=config,
+                    budget_override=budget,
+                ),
+            )
+        )
+
     return EvalComparisonReport(
         repo_full_name=f"{owner}/{name}",
         indexed_sha=ast_sha,
@@ -229,13 +336,19 @@ def run_ast_vs_naive_eval(
         config=config,
         ast_summary=ast_summary,
         naive_summary=naive_summary,
+        budget_sweep=sweep_points,
     )
+
+
+def _fmt_count_pct(hits: int, total: int, rate: float) -> str:
+    return f"{hits}/{total} ({rate:.1%})"
 
 
 def _format_markdown_report(report: EvalComparisonReport) -> str:
     ast = report.ast_summary
     naive = report.naive_summary
     cfg = report.config
+    total = ast.total_questions
     lines = [
         f"# Evaluation Report: {report.repo_full_name}",
         "",
@@ -254,30 +367,73 @@ def _format_markdown_report(report: EvalComparisonReport) -> str:
         "| Metric | AST-aware | Naive baseline | Delta |",
         "|---|---|---|---|",
         (
-            f"| File hit-rate | {ast.file_hit_rate:.1%} | {naive.file_hit_rate:.1%} | "
+            f"| File hit-rate | {_fmt_count_pct(ast.file_hits, total, ast.file_hit_rate)} | "
+            f"{_fmt_count_pct(naive.file_hits, total, naive.file_hit_rate)} | "
             f"{(ast.file_hit_rate - naive.file_hit_rate):+.1%} |"
         ),
         (
-            f"| Symbol hit-rate | {ast.symbol_hit_rate:.1%} | {naive.symbol_hit_rate:.1%} | "
+            f"| Symbol hit-rate | {_fmt_count_pct(ast.symbol_hits, total, ast.symbol_hit_rate)} | "
+            f"{_fmt_count_pct(naive.symbol_hits, total, naive.symbol_hit_rate)} | "
             f"{(ast.symbol_hit_rate - naive.symbol_hit_rate):+.1%} |"
         ),
         (
-            f"| Any hit-rate | {ast.any_hit_rate:.1%} | {naive.any_hit_rate:.1%} | "
-            f"{(ast.any_hit_rate - naive.any_hit_rate):+.1%} |"
+            f"| Line-span overlap hit-rate | "
+            f"{_fmt_count_pct(ast.span_overlap_hits, total, ast.span_overlap_hit_rate)} | "
+            f"{_fmt_count_pct(naive.span_overlap_hits, total, naive.span_overlap_hit_rate)} | "
+            f"{(ast.span_overlap_hit_rate - naive.span_overlap_hit_rate):+.1%} |"
+        ),
+        (
+            f"| Full-symbol intact in 1 chunk | "
+            f"{_fmt_count_pct(ast.span_intact_hits, total, ast.span_intact_hit_rate)} | "
+            f"{_fmt_count_pct(naive.span_intact_hits, total, naive.span_intact_hit_rate)} | "
+            f"{(ast.span_intact_hit_rate - naive.span_intact_hit_rate):+.1%} |"
+        ),
+        (
+            f"| Mean target line coverage | {ast.mean_span_coverage:.1%} | "
+            f"{naive.mean_span_coverage:.1%} | "
+            f"{(ast.mean_span_coverage - naive.mean_span_coverage):+.1%} |"
         ),
         "",
-        "## Per-Question Breakdown",
-        "",
-        "| ID | AST file | AST symbol | Naive file | Naive symbol |",
-        "|---|---|---|---|---|",
     ]
+    if report.budget_sweep:
+        lines.extend(
+            [
+                "## Context Budget Sweep",
+                "",
+                "| Budget (tokens) | AST span overlap | Naive span overlap | AST intact (1 chunk) | Naive intact (1 chunk) | AST mean line cov | Naive mean line cov |",
+                "|---|---|---|---|---|---|---|",
+            ]
+        )
+        for pt in report.budget_sweep:
+            a = pt.ast_summary
+            n = pt.naive_summary
+            lines.append(
+                f"| {pt.context_token_budget} | "
+                f"{_fmt_count_pct(a.span_overlap_hits, a.total_questions, a.span_overlap_hit_rate)} | "
+                f"{_fmt_count_pct(n.span_overlap_hits, n.total_questions, n.span_overlap_hit_rate)} | "
+                f"{_fmt_count_pct(a.span_intact_hits, a.total_questions, a.span_intact_hit_rate)} | "
+                f"{_fmt_count_pct(n.span_intact_hits, n.total_questions, n.span_intact_hit_rate)} | "
+                f"{a.mean_span_coverage:.1%} | {n.mean_span_coverage:.1%} |"
+            )
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Per-Question Breakdown",
+            "",
+            "| ID | AST file | Naive file | AST span | Naive span | AST intact | Naive intact |",
+            "|---|---|---|---|---|---|---|",
+        ]
+    )
     for ast_r, naive_r in zip(ast.results, naive.results, strict=True):
         lines.append(
             f"| {ast_r.question_id} | "
             f"{'PASS' if ast_r.file_hit else 'MISS'} | "
-            f"{'PASS' if ast_r.symbol_hit else 'MISS'} | "
             f"{'PASS' if naive_r.file_hit else 'MISS'} | "
-            f"{'PASS' if naive_r.symbol_hit else 'MISS'} |"
+            f"{'PASS' if ast_r.span_overlap_hit else 'MISS'} | "
+            f"{'PASS' if naive_r.span_overlap_hit else 'MISS'} | "
+            f"{'PASS' if ast_r.span_intact_hit else 'MISS'} | "
+            f"{'PASS' if naive_r.span_intact_hit else 'MISS'} |"
         )
     lines.append("")
     return "\n".join(lines)

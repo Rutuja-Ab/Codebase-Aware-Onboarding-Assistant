@@ -6,91 +6,138 @@
       "id": "q01",
       "question": "How does tsl::detail_ordered_hash::bucket_entry store and truncate hash prefixes and bucket indices?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::bucket_entry", "tsl::detail_ordered_hash::bucket_entry::truncate_hash"]
+      "expected_symbols": ["tsl::detail_ordered_hash::bucket_entry", "tsl::detail_ordered_hash::bucket_entry::truncate_hash"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 167, "end_line": 255}
+      ]
     },
     {
       "id": "q02",
       "question": "How does tsl::detail_ordered_hash::ordered_hash::insert_impl handle new keys vs duplicate keys?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::insert_impl"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::insert_impl"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1371, "end_line": 1408}
+      ]
     },
     {
       "id": "q03",
       "question": "How does ordered_hash::backward_shift maintain Robin Hood probing invariants during bucket erasure?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::backward_shift", "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::backward_shift", "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1301, "end_line": 1312},
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1314, "end_line": 1333}
+      ]
     },
     {
       "id": "q04",
       "question": "How does ordered_hash::rehash_impl resize the bucket array and rebuild indices without breaking value order?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::rehash_impl"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::rehash_impl"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1233, "end_line": 1285}
+      ]
     },
     {
       "id": "q05",
       "question": "How does ordered_hash::grow_on_high_load decide when the hash table needs to grow?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::grow_on_high_load"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::grow_on_high_load"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1534, "end_line": 1543}
+      ]
     },
     {
       "id": "q06",
       "question": "How does ordered_hash::distance_from_ideal_bucket measure probe offset from a key's ideal bucket?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1499, "end_line": 1511}
+      ]
     },
     {
       "id": "q07",
       "question": "How does ordered_hash::find_key locate an existing key across probing buckets?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::find_key", "tsl::detail_ordered_hash::ordered_hash::find"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::find_key", "tsl::detail_ordered_hash::ordered_hash::find"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1200, "end_line": 1231}
+      ]
     },
     {
       "id": "q08",
       "question": "How does ordered_hash::unordered_erase remove an entry faster than ordered erase?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::unordered_erase"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::unordered_erase"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1082, "end_line": 1109}
+      ]
     },
     {
       "id": "q09",
       "question": "How do ordered_hash::serialize_impl and deserialize_impl save and restore buckets and values?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::serialize_impl", "tsl::detail_ordered_hash::ordered_hash::deserialize_impl"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::serialize_impl", "tsl::detail_ordered_hash::ordered_hash::deserialize_impl"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1545, "end_line": 1566},
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1568, "end_line": 1625}
+      ]
     },
     {
       "id": "q10",
       "question": "How does round_up_to_power_of_two compute bucket capacities in ordered_hash?",
       "expected_files": ["include/tsl/ordered_hash.h"],
-      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two", "tsl::detail_ordered_hash::ordered_hash::is_power_of_two"]
+      "expected_symbols": ["tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two", "tsl::detail_ordered_hash::ordered_hash::is_power_of_two"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_hash.h", "start_line": 1628, "end_line": 1647}
+      ]
     },
     {
       "id": "q11",
       "question": "How does tsl::ordered_map::try_emplace construct values only when a key is missing?",
       "expected_files": ["include/tsl/ordered_map.h"],
-      "expected_symbols": ["tsl::ordered_map::try_emplace"]
+      "expected_symbols": ["tsl::ordered_map::try_emplace"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_map.h", "start_line": 316, "end_line": 335}
+      ]
     },
     {
       "id": "q12",
       "question": "How does tsl::ordered_map::insert_or_assign insert a new entry or overwrite an existing mapped value?",
       "expected_files": ["include/tsl/ordered_map.h"],
-      "expected_symbols": ["tsl::ordered_map::insert_or_assign"]
+      "expected_symbols": ["tsl::ordered_map::insert_or_assign"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_map.h", "start_line": 272, "end_line": 290}
+      ]
     },
     {
       "id": "q13",
       "question": "How does tsl::ordered_map::at look up values with bounds checking?",
       "expected_files": ["include/tsl/ordered_map.h"],
-      "expected_symbols": ["tsl::ordered_map::at"]
+      "expected_symbols": ["tsl::ordered_map::at"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_map.h", "start_line": 421, "end_line": 439}
+      ]
     },
     {
       "id": "q14",
       "question": "How does tsl::ordered_set::erase delegate element deletion while preserving insertion order?",
       "expected_files": ["include/tsl/ordered_set.h"],
-      "expected_symbols": ["tsl::ordered_set::erase"]
+      "expected_symbols": ["tsl::ordered_set::erase"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_set.h", "start_line": 269, "end_line": 297}
+      ]
     },
     {
       "id": "q15",
       "question": "How does tsl::ordered_set::contains check membership for heterogeneous or standard keys?",
       "expected_files": ["include/tsl/ordered_set.h"],
-      "expected_symbols": ["tsl::ordered_set::contains"]
+      "expected_symbols": ["tsl::ordered_set::contains"],
+      "expected_spans": [
+        {"file_path": "include/tsl/ordered_set.h", "start_line": 453, "end_line": 462}
+      ]
     }
   ]
 }

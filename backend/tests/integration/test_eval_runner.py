@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.providers.embeddings.fake import FakeEmbeddingClient
 from app.providers.github.base import RepoMetadata
 from app.providers.github.fake import FakeGitHubClient, FakeRepoFixture
-from app.services.retrieval.eval_metrics import EvalQuestion
+from app.services.retrieval.eval_metrics import EvalQuestion, ExpectedLineSpan
 from app.services.retrieval.eval_runner import (
     load_eval_questions,
     run_ast_vs_naive_eval,
@@ -85,12 +85,14 @@ def test_eval_runner_compares_ast_vs_naive_and_writes_reports(
             question="How does Session.prepare_request work?",
             expected_files=("src/sessions.py",),
             expected_symbols=("Session.prepare_request",),
+            expected_spans=(ExpectedLineSpan("src/sessions.py", 2, 3),),
         ),
         EvalQuestion(
             id="q2",
             question="How does HTTPBasicAuth.apply_header work?",
             expected_files=("src/auth.py",),
             expected_symbols=("HTTPBasicAuth.apply_header",),
+            expected_spans=(ExpectedLineSpan("src/auth.py", 2, 3),),
         ),
     ]
 
@@ -104,6 +106,7 @@ def test_eval_runner_compares_ast_vs_naive_and_writes_reports(
         embedder=embedder,
         embedding_model="gemini-embedding-001",
         chunk_max_tokens=20,
+        sweep_budgets=(20, 6000),
     )
 
     assert report.indexed_sha == sha
@@ -112,10 +115,13 @@ def test_eval_runner_compares_ast_vs_naive_and_writes_reports(
     assert report.naive_summary.total_questions == 2
     assert report.ast_summary.file_hit_rate == 1.0
     assert report.ast_summary.symbol_hit_rate == 1.0
+    assert len(report.budget_sweep) == 2
 
     json_path, md_path = write_eval_report(report, tmp_path / "reports")
     assert json_path.is_file()
     assert md_path.is_file()
     parsed = json.loads(json_path.read_text(encoding="utf-8"))
     assert parsed["indexed_sha"] == sha
+    assert len(parsed["budget_sweep"]) == 2
+    assert "## Context Budget Sweep" in md_path.read_text(encoding="utf-8")
     assert "AST vs. Naive Baseline" in md_path.read_text(encoding="utf-8")

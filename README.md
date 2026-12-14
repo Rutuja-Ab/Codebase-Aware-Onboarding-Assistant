@@ -122,22 +122,36 @@ Ask natural-language questions about public GitHub repositories and get grounded
 
 ## Evaluation Results
 
-| Repository | Language | Scope / Status | AST File Hit-Rate | AST Symbol Hit-Rate | Naive File Hit-Rate | Naive Symbol Hit-Rate | Report |
+All comparisons run AST vs. fixed-token naive baselines on the exact same commit, `gemini-embedding-001` (`768`-dim), `CHUNK_MAX_TOKENS=512`, `top_k=20` per channel, `rrf_k=60`, scored with **strategy-agnostic ground-truth line-span overlap** (`expected_spans`), **single-chunk intactness**, and language-aware symbol matching (Python & C++).
+
+### Default Context Budget (`6,000` tokens)
+
+| Repository | Language | Scope | AST Line-Span Overlap | Naive Line-Span Overlap | AST Mean Line Cov | Naive Mean Line Cov | Fair Symbol Hit-Rate (AST vs. Naive) | Report |
+|---|---|---|---|---|---|---|---|---|
+| `pallets/itsdangerous` | Python | 15 questions, commit `672971d6` (`208` AST / `87` naive chunks) | **15/15 (100.0%)** | 15/15 (100.0%) | **100.0%** | 81.3% | 15/15 (100.0%) vs. 15/15 (100.0%) | [pallets_itsdangerous_ast_vs_naive.md](eval/reports/pallets_itsdangerous_ast_vs_naive.md) |
+| `Tessil/ordered-map` | C++ | 15 questions, commit `88b7a58f` (`812` AST / `179` naive chunks) | **15/15 (100.0%)** | 11/15 (73.3%) | **81.8%** | 58.8% | 15/15 (100.0%) vs. 14/15 (93.3%) | [Tessil_ordered-map_ast_vs_naive.md](eval/reports/Tessil_ordered-map_ast_vs_naive.md) |
+
+### Tight-to-Wide Context Budget Sweep (`1,000` → `6,000` tokens)
+
+| Repository | Budget (tokens) | AST Span Overlap | Naive Span Overlap | AST Intact (1 chunk) | Naive Intact (1 chunk) | AST Mean Line Cov | Naive Mean Line Cov |
 |---|---|---|---|---|---|---|---|
-| `pallets/itsdangerous` | Python | 15 questions, commit `672971d6` (`208` AST / `87` naive chunks) — **Complete** | **100.0%** | **100.0%** | 100.0% | 100.0% | [pallets_itsdangerous_ast_vs_naive.md](eval/reports/pallets_itsdangerous_ast_vs_naive.md) |
-| `Tessil/ordered-map` | C++ | 15 questions, commit `88b7a58f` (`812` AST / `179` naive chunks) — **Complete** | **100.0%** | **93.3%** | 100.0% | 0.0% | [Tessil_ordered-map_ast_vs_naive.md](eval/reports/Tessil_ordered-map_ast_vs_naive.md) |
+| `pallets/itsdangerous` (Python) | `1,000` | **14/15 (93.3%)** | 10/15 (66.7%) | **13/15 (86.7%)** | 9/15 (60.0%) | **84.6%** | 59.7% |
+| `pallets/itsdangerous` (Python) | `2,000` | 15/15 (100.0%) | 15/15 (100.0%) | **15/15 (100.0%)** | 13/15 (86.7%) | **94.8%** | 78.5% |
+| `pallets/itsdangerous` (Python) | `4,000` | 15/15 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | **100.0%** | 81.3% |
+| `pallets/itsdangerous` (Python) | `6,000` | 15/15 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | **100.0%** | 81.3% |
+| `Tessil/ordered-map` (C++) | `1,000` | **15/15 (100.0%)** | 2/15 (13.3%) | **7/15 (46.7%)** | 0/15 (0.0%) | **79.1%** | 9.4% |
+| `Tessil/ordered-map` (C++) | `2,000` | **15/15 (100.0%)** | 6/15 (40.0%) | **7/15 (46.7%)** | 3/15 (20.0%) | **80.8%** | 31.3% |
+| `Tessil/ordered-map` (C++) | `4,000` | **15/15 (100.0%)** | 10/15 (66.7%) | **7/15 (46.7%)** | 5/15 (33.3%) | **81.5%** | 52.2% |
+| `Tessil/ordered-map` (C++) | `6,000` | **15/15 (100.0%)** | 11/15 (73.3%) | **7/15 (46.7%)** | 6/15 (40.0%) | **81.8%** | 58.8% |
 
-> **Configuration:** `gemini-embedding-001` (`EMBEDDING_DIM=768`), `LLM_MODEL=gemini-3.8-flash`, `CHUNK_MAX_TOKENS=512`, `top_k_vector=20`, `top_k_keyword=20`, `top_k_symbol=20`, `RETR_CONTEXT_TOKEN_BUDGET=6000`, `rrf_k=60`.
-
-- **Key finding (C++ `Tessil/ordered-map`):** AST-aware chunking achieved **`93.3%` symbol hit-rate vs. `0.0%` for the naive fixed-token baseline (`+93.3%` delta)** because `tree-sitter-cpp` keeps template/class/method boundaries intact with `qualified_symbol_name` headers (`tsl::ordered_map::...`), whereas naive token windows fragment C++ headers across boundaries without symbol metadata.
-- **Citation validity & live injection gate (`eval-quality`):** Offline integration tests verify `eval-quality` report generation, citation handle stripping, and prompt-injection handling (`eval/injection/`). Full 20-question + 1-injection live `eval-quality` (`21` LLM calls) hit Gemini Free Tier's `20 requests/day` limit on `gemini-3.8-flash` (`generate_content_free_tier_requests`); completing it + the 20-answer owner spot-check requires either splitting into `9+9` calls after reset or using a billed key.
+- **Key finding:** Wide `6,000`-token budgets mask chunk-boundary quality on compact Python files (`15/15` ceiling tie), whereas tightening the context budget (`1,000` tokens) and measuring line-span overlap separates AST from naive (**`14/15` vs `10/15`** on Python, **`15/15` vs `2/15`** on C++, plus higher target line coverage at every budget). On C++ overloaded methods (`try_emplace`, `at`, `erase`, `find`), multiple overload declarations span separate AST chunks, which is why single-chunk intactness is `7/15` (`46.7%`) for AST while line-span overlap stays `15/15` (`100.0%`).
+- **Citation validity & live injection gate (`eval-quality`):** Offline integration tests verify `eval-quality` report generation, citation handle stripping, and prompt-injection handling (`eval/injection/`). Full 20-question + 1-injection live `eval-quality` (`21` LLM calls) exceeds Gemini Free Tier's `20 requests/day` limit on `gemini-3.8-flash` (`generate_content_free_tier_requests`); completing it + the 20-answer owner spot-check requires either splitting into `9+9` calls or using a billed key.
 
 ---
 
 ## Known Limitations & Tradeoffs
 
 - **Gemini Free Tier daily caps (`20` LLM RPD on `gemini-3.8-flash`, project RPD on `gemini-embedding-001`):** Free-tier `gemini-3.8-flash` allows `20` `generateContent` requests/day, and `gemini-embedding-001` enforces both RPM/TPM pacing and a daily project request cap. Live multi-repo `eval-quality` (`21` calls) exceeds the single-day Free Tier LLM allowance without a Tier-1/billing key or split runs.
-- **Compact-repo AST vs. naive tie on `pallets/itsdangerous`:** Because `pallets/itsdangerous` is compact and `RETR_CONTEXT_TOKEN_BUDGET=6000` with `top_k=20` per channel retrieves most of the matching file, both AST and naive score 100% on `pallets_itsdangerous.json`. Larger codebases or stricter token budgets separate AST boundary preservation from naive fixed-window cuts.
-- **Frontend router dependency advisory (`react-router-dom@^6.28.0`):** `npm audit --omit=dev` flags two advisories in `react-router-dom@6.28.0` (moderate/high, patched in `v7`). Kept on `6.x` until a separate owner-approved major upgrade to `v7`.
+- **Compact-repo ceiling at wide `6,000`-token budgets:** On small repositories like `pallets/itsdangerous`, `budget=6000` with `top_k=20` per channel retrieves nearly the entire matching file (`15/15` tie), though AST still covers more of the target lines (`100.0%` vs `81.3%`) and separates cleanly at tighter budgets (`1,000` tokens: `14/15` vs `10/15`). Evaluating even larger multi-file codebases remains useful future work.
 - **Resumable failed-job staged chunks:** Failed jobs retain partial `staged` chunk progress in the DB for inspection until `cleanup` purges them, whereas hash-based embedding reuse (`get_published_embeddings_by_hash`) intentionally reads only `published` chunks so unvalidated embeddings never leak into another job.
 - **Production operations pending Phase 24:** Public HTTPS reverse proxy, scheduled cron execution of `python -m app.cli cleanup`, off-host encrypted Postgres backups with a verified restore drill, and external `/healthz` + `/readyz` uptime alerts are left for Phase 24 deployment.

@@ -71,6 +71,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default="../eval/reports",
         help="Directory where JSON and Markdown reports are written.",
     )
+    eval_cmd.add_argument(
+        "--budgets",
+        default="1000,2000,4000,6000",
+        help="Comma-separated context token budgets to sweep (e.g. 1000,2000,4000,6000).",
+    )
 
     ask_cmd = subparsers.add_parser(
         "ask",
@@ -243,6 +248,10 @@ def _run_eval(args: argparse.Namespace) -> int:
     session_factory = create_session_factory(engine)
     github, embedder = _build_clients(settings)
 
+    sweep_budgets = tuple(
+        int(part.strip()) for part in str(args.budgets).split(",") if part.strip()
+    )
+
     try:
         metadata = github.get_repo_metadata(owner=owner, name=name)
         with session_factory() as session:
@@ -263,6 +272,7 @@ def _run_eval(args: argparse.Namespace) -> int:
                 top_k_vector=settings.retr_top_k_vector,
                 top_k_keyword=settings.retr_top_k_keyword,
                 context_token_budget=settings.retr_context_token_budget,
+                sweep_budgets=sweep_budgets,
                 on_strategy_complete=session.commit,
             )
             session.commit()
@@ -275,8 +285,22 @@ def _run_eval(args: argparse.Namespace) -> int:
                     "indexed_sha": report.indexed_sha,
                     "ast_file_hit_rate": report.ast_summary.file_hit_rate,
                     "ast_symbol_hit_rate": report.ast_summary.symbol_hit_rate,
+                    "ast_span_overlap_hit_rate": report.ast_summary.span_overlap_hit_rate,
+                    "ast_span_intact_hit_rate": report.ast_summary.span_intact_hit_rate,
                     "naive_file_hit_rate": report.naive_summary.file_hit_rate,
                     "naive_symbol_hit_rate": report.naive_summary.symbol_hit_rate,
+                    "naive_span_overlap_hit_rate": report.naive_summary.span_overlap_hit_rate,
+                    "naive_span_intact_hit_rate": report.naive_summary.span_intact_hit_rate,
+                    "budget_sweep": [
+                        {
+                            "budget": pt.context_token_budget,
+                            "ast_span_hits": f"{pt.ast_summary.span_overlap_hits}/{pt.ast_summary.total_questions}",
+                            "naive_span_hits": f"{pt.naive_summary.span_overlap_hits}/{pt.naive_summary.total_questions}",
+                            "ast_intact_hits": f"{pt.ast_summary.span_intact_hits}/{pt.ast_summary.total_questions}",
+                            "naive_intact_hits": f"{pt.naive_summary.span_intact_hits}/{pt.naive_summary.total_questions}",
+                        }
+                        for pt in report.budget_sweep
+                    ],
                     "json_report": str(json_path),
                     "markdown_report": str(md_path),
                 },

@@ -1,7 +1,7 @@
 {
   "repo_full_name": "Tessil/ordered-map",
   "indexed_sha": "88b7a58f5e9be7f87998bbcbdd3865023738ef92",
-  "generated_at": "2026-12-14T02:35:31.441210Z",
+  "generated_at": "2026-12-14T10:57:35.323441Z",
   "config": {
     "embedding_model": "gemini-embedding-001",
     "embedding_dim": 768,
@@ -16,7 +16,7 @@
     "strategy": "ast",
     "total_questions": 15,
     "file_hit_rate": 1.0,
-    "symbol_hit_rate": 0.9333333333333333,
+    "symbol_hit_rate": 1.0,
     "any_hit_rate": 1.0,
     "results": [
       {
@@ -31,6 +31,8 @@
         "retrieved_symbols": [
           "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
           "truncate_hash",
+          "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+          "bucket_for_hash",
           "tsl::detail_ordered_hash::bucket_entry",
           "bucket_entry",
           "tsl::detail_ordered_hash::bucket_entry::set_hash",
@@ -39,19 +41,17 @@
           "truncated_hash",
           "tsl::detail_ordered_hash::bucket_entry::deserialize",
           "deserialize",
+          "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+          "distance_from_ideal_bucket",
           "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
           "tsl::detail_ordered_hash::ordered_hash",
           "ordered_hash",
-          "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
-          "distance_from_ideal_bucket",
           "tsl::detail_ordered_hash::ordered_hash::insert_index",
           "insert_index",
           "tsl::detail_ordered_hash::ordered_hash::find_key",
           "find_key",
           "tsl::detail_ordered_hash::bucket_entry::index",
           "index",
-          "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
-          "bucket_for_hash",
           "tsl::detail_ordered_hash::bucket_entry::max_size",
           "max_size",
           "tsl::detail_ordered_hash::bucket_entry::truncated_hash_ref",
@@ -62,34 +62,35 @@
           "rehash_impl",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
           "insert_at_position_impl",
-          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
-          "insert_impl",
           "std::hash",
           "hash",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
           "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
           "unordered_erase",
           "tsl::detail_ordered_hash::bucket_entry::empty",
           "empty",
-          "tsl::detail_ordered_hash::ordered_hash::erase_if",
-          "erase_if",
           "tsl::detail_ordered_hash::bucket_entry::clear",
           "clear",
+          "tsl::detail_ordered_hash::ordered_hash::erase_if",
+          "erase_if",
           "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
           "erase_value_from_bucket",
           "tsl::detail_ordered_hash::bucket_entry::set_index",
           "set_index",
-          "tsl::detail_ordered_hash::bucket_entry::index_ref",
-          "index_ref",
           "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
           "deserialize_impl",
-          "tsl::detail_ordered_hash::ordered_hash::erase",
-          "erase",
+          "tsl::detail_ordered_hash::bucket_entry::index_ref",
+          "index_ref",
           "tsl::detail_ordered_hash::ordered_hash::next_bucket",
           "next_bucket",
           "tsl::detail_ordered_hash::ordered_hash::bucket_count",
           "bucket_count"
-        ]
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.764
       },
       {
         "question_id": "q02",
@@ -99,11 +100,11 @@
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
           "CMakeLists.txt",
-          "tests/ordered_set_tests.cpp",
-          "tests/CMakeLists.txt",
-          "include/tsl/ordered_map.h",
           "tests/ordered_map_tests.cpp",
-          "include/tsl/ordered_set.h"
+          "include/tsl/ordered_map.h",
+          "include/tsl/ordered_set.h",
+          "tests/CMakeLists.txt",
+          "tests/ordered_set_tests.cpp"
         ],
         "retrieved_symbols": [
           "tsl::detail_ordered_hash::ordered_hash::insert_impl",
@@ -118,26 +119,32 @@
           "insert_or_assign",
           "tsl::detail_ordered_hash::ordered_hash::insert_hint",
           "insert_hint",
+          "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+          "rehash_impl",
+          "tsl::detail_ordered_hash::ordered_hash",
+          "ordered_hash",
           "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
           "deserialize_impl",
           "BOOST_AUTO_TEST_CASE",
+          "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+          "shift_indexes_in_buckets",
           "tsl::detail_ordered_hash::ordered_hash::try_emplace",
           "try_emplace",
+          "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+          "unordered_erase",
           "tsl::ordered_map::insert",
-          "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
-          "rehash_impl",
-          "tsl::ordered_set::insert",
           "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
-          "ordered_hash",
+          "tsl::ordered_set::insert",
           "tsl::detail_ordered_hash::ordered_hash::erase_impl",
           "erase_impl",
           "tsl::ordered_map::operator[]",
           "operator[]",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position",
-          "insert_at_position",
-          "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
-          "shift_indexes_in_buckets"
-        ]
+          "insert_at_position"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q03",
@@ -158,18 +165,18 @@
           "erase_value_from_bucket",
           "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
           "shift_indexes_in_buckets",
-          "tsl::detail_ordered_hash::ordered_hash::insert_index",
-          "insert_index",
           "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
           "distance_from_ideal_bucket",
-          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
-          "insert_impl",
+          "tsl::detail_ordered_hash::ordered_hash::insert_index",
+          "insert_index",
+          "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+          "erase_impl",
           "tsl::ordered_set::back",
           "back",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
           "insert_at_position_impl",
-          "tsl::detail_ordered_hash::ordered_hash::erase_impl",
-          "erase_impl",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
           "deserialize_impl",
           "tsl::ordered_map",
@@ -178,11 +185,12 @@
           "static_empty_bucket_ptr",
           "tsl::ordered_map::erase",
           "erase",
-          "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
-          "serialize_impl",
           "tsl::ordered_map::unordered_erase",
           "unordered_erase"
-        ]
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q04",
@@ -193,7 +201,8 @@
           "include/tsl/ordered_hash.h",
           "include/tsl/ordered_map.h",
           "include/tsl/ordered_set.h",
-          "doxygen.conf"
+          "doxygen.conf",
+          "tests/ordered_map_tests.cpp"
         ],
         "retrieved_symbols": [
           "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
@@ -214,37 +223,38 @@
           "serialize_impl",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
           "insert_at_position_impl",
+          "tsl::detail_ordered_hash::ordered_hash",
+          "ordered_hash",
           "tsl::detail_ordered_hash::ordered_hash::reserve",
           "reserve",
-          "tsl::detail_ordered_hash::ordered_hash::erase_if",
-          "erase_if",
           "tsl::detail_ordered_hash::ordered_hash::erase_impl",
           "erase_impl",
           "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
           "distance_from_ideal_bucket",
           "tsl::detail_ordered_hash::ordered_hash::backward_shift",
           "backward_shift",
-          "tsl::detail_ordered_hash::ordered_hash",
-          "ordered_hash",
+          "tsl::detail_ordered_hash::ordered_hash::erase_if",
+          "erase_if",
           "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
           "shift_indexes_in_buckets",
           "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
           "unordered_erase",
+          "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
           "tsl::detail_ordered_hash::ordered_hash::rend",
           "rend",
-          "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
-          "tsl::detail_ordered_hash::ordered_hash::find",
-          "find",
-          "tsl::detail_ordered_hash::ordered_hash::values_container",
-          "values_container",
-          "tsl::detail_ordered_hash::ordered_hash::rbegin",
-          "rbegin"
-        ]
+          "tsl::detail_ordered_hash::bucket_entry::serialize",
+          "serialize",
+          "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+          "bucket_for_hash"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q05",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
@@ -254,31 +264,57 @@
           "include/tsl/ordered_set.h"
         ],
         "retrieved_symbols": [
-          "tsl::detail_ordered_hash::ordered_hash",
+          "tsl::detail_ordered_hash::ordered_hash::grow_on_high_load",
+          "grow_on_high_load",
+          "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+          "rehash_impl",
+          "tsl::detail_ordered_hash::ordered_hash::max_load_factor",
+          "max_load_factor",
+          "tsl::detail_ordered_hash::ordered_hash::load_factor",
+          "load_factor",
+          "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
           "ordered_hash",
+          "tsl::detail_ordered_hash::ordered_hash::insert_index",
+          "insert_index",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
+          "tsl::detail_ordered_hash::ordered_hash",
           "std::hash",
           "hash",
+          "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+          "insert_at_position_impl",
+          "tsl::detail_ordered_hash::ordered_hash::reserve",
+          "reserve",
+          "tsl::detail_ordered_hash::ordered_hash::rehash",
+          "rehash",
           "mod_hash",
           "identity_hash",
           "tsl::ordered_map::max_load_factor",
-          "max_load_factor",
           "C++ hash map and hash set which preserves the order of insertion",
           "C++ hash map and hash set which preserves the order of insertion > Example",
           "Example",
+          "tsl::detail_ordered_hash::ordered_hash::find_key",
+          "find_key",
           "tsl::ordered_map::rehash",
-          "rehash",
-          "C++ hash map and hash set which preserves the order of insertion > Example > Serialization",
-          "Serialization",
+          "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+          "bucket_for_hash",
           "tsl::ordered_set::max_load_factor",
+          "tsl::detail_ordered_hash::ordered_hash::swap",
+          "swap",
           "tsl::ordered_map::load_factor",
-          "load_factor",
+          "tsl::detail_ordered_hash::ordered_hash::operator=",
+          "operator=",
           "tsl::ordered_set::rehash",
-          "tsl::ordered_set::load_factor",
           "C++ hash map and hash set which preserves the order of insertion > Example > Heterogeneous lookup",
           "Heterogeneous lookup",
-          "tsl::ordered_map::reserve",
-          "reserve"
-        ]
+          "tsl::ordered_set::load_factor",
+          "C++ hash map and hash set which preserves the order of insertion > Example > Serialization",
+          "Serialization",
+          "tsl::ordered_map::reserve"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q06",
@@ -287,7 +323,9 @@
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
-          "include/tsl/ordered_map.h"
+          "include/tsl/ordered_set.h",
+          "include/tsl/ordered_map.h",
+          "tests/ordered_map_tests.cpp"
         ],
         "retrieved_symbols": [
           "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
@@ -308,25 +346,25 @@
           "truncated_hash",
           "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
           "rehash_impl",
-          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
-          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
           "insert_at_position_impl",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::iterator_to_index",
           "iterator_to_index",
+          "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+          "bucket_entry",
           "tsl::detail_ordered_hash::ordered_hash::backward_shift",
           "backward_shift",
           "tsl::detail_ordered_hash::bucket_entry",
-          "bucket_entry",
-          "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
           "tsl::detail_ordered_hash::bucket_entry::index",
           "index",
           "tsl::detail_ordered_hash::bucket_entry::set_hash",
           "set_hash",
-          "tsl::detail_ordered_hash::ordered_hash::erase_impl",
-          "erase_impl",
           "tsl::detail_ordered_hash::bucket_entry::empty",
           "empty",
+          "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+          "erase_impl",
           "tsl::detail_ordered_hash::bucket_entry::set_index",
           "set_index",
           "tsl::detail_ordered_hash::bucket_entry::clear",
@@ -335,17 +373,21 @@
           "shift_indexes_in_buckets",
           "tsl::detail_ordered_hash::bucket_entry::index_ref",
           "index_ref",
+          "tsl::ordered_set::operator()",
+          "operator()",
           "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
           "static_empty_bucket_ptr",
+          "tsl::ordered_map",
+          "ordered_map",
           "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
           "truncate_hash",
-          "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
-          "deserialize_impl",
           "tsl::detail_ordered_hash::bucket_entry::max_size",
           "max_size",
-          "tsl::ordered_map",
-          "ordered_map"
-        ]
+          "BOOST_AUTO_TEST_CASE_TEMPLATE"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q07",
@@ -367,35 +409,38 @@
           "tsl::detail_ordered_hash::ordered_hash::insert_index",
           "insert_index",
           "tsl::ordered_map::find",
+          "tsl::detail_ordered_hash::ordered_hash",
+          "ordered_hash",
           "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
           "key",
           "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
           "unordered_erase",
-          "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
-          "insert_at_position_impl",
           "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
           "rehash_impl",
-          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
-          "insert_impl",
+          "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+          "insert_at_position_impl",
           "tsl::detail_ordered_hash::ordered_hash::erase",
           "erase",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::hash_key",
           "hash_key",
           "tsl::detail_ordered_hash::ordered_hash::contains",
           "contains",
           "tsl::detail_ordered_hash::ordered_hash::key_eq",
           "key_eq",
-          "tsl::detail_ordered_hash::ordered_hash",
-          "ordered_hash",
           "tsl::ordered_set::find",
-          "tsl::ordered_map",
-          "ordered_map",
           "tsl::ordered_set::operator()",
           "operator()",
+          "tsl::ordered_map",
+          "ordered_map",
           "BOOST_AUTO_TEST_CASE_TEMPLATE",
           "tsl::detail_ordered_hash::ordered_hash::equal_range",
           "equal_range"
-        ]
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.75
       },
       {
         "question_id": "q08",
@@ -405,12 +450,12 @@
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
           "include/tsl/ordered_map.h",
-          "include/tsl/ordered_set.h",
           "CMakeLists.txt",
-          "tests/ordered_set_tests.cpp",
+          "include/tsl/ordered_set.h",
+          "tests/ordered_map_tests.cpp",
           "tests/CMakeLists.txt",
           "README.md",
-          "tests/ordered_map_tests.cpp"
+          "tests/ordered_set_tests.cpp"
         ],
         "retrieved_symbols": [
           "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
@@ -418,17 +463,21 @@
           "tsl::ordered_map::erase",
           "erase",
           "tsl::detail_ordered_hash::ordered_hash::erase",
-          "tsl::ordered_set::erase",
-          "tsl::ordered_map::unordered_erase",
           "tsl::detail_ordered_hash::ordered_hash::ordered_iterator",
           "ordered_iterator",
+          "tsl::ordered_map::unordered_erase",
           "tsl::ordered_set::unordered_erase",
+          "tsl::ordered_set::erase",
           "BOOST_AUTO_TEST_CASE",
           "C++ hash map and hash set which preserves the order of insertion > Installation",
           "Installation",
           "tsl::detail_ordered_hash::ordered_hash::erase_impl",
-          "erase_impl"
-        ]
+          "erase_impl",
+          "C++ hash map and hash set which preserves the order of insertion"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q09",
@@ -463,18 +512,22 @@
           "erase",
           "BOOST_AUTO_TEST_CASE_TEMPLATE",
           "serializer::serialize_impl",
+          "tsl::detail_ordered_hash::bucket_entry::deserialize",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
           "insert_at_position_impl",
-          "tsl::detail_ordered_hash::bucket_entry::deserialize",
           "deserializer",
           "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
           "ordered_hash",
           "tsl::ordered_map",
           "ordered_map",
+          "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+          "erase_value_from_bucket",
           "tsl::detail_ordered_hash::ordered_hash::release",
-          "release",
-          "tsl::ordered_set::deserialize"
-        ]
+          "release"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 0.9875
       },
       {
         "question_id": "q10",
@@ -498,8 +551,8 @@
           "round_up_to_power_of_two",
           "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
           "bucket_for_hash",
-          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
-          "insert_impl",
+          "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+          "unordered_erase",
           "tsl::detail_ordered_hash::ordered_hash::erase_if",
           "erase_if",
           "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
@@ -508,23 +561,23 @@
           "reserve",
           "tsl::detail_ordered_hash::ordered_hash::max_bucket_count",
           "max_bucket_count",
-          "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
-          "erase_value_from_bucket",
+          "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+          "insert_impl",
           "tsl::detail_ordered_hash::ordered_hash::is_power_of_two",
           "is_power_of_two",
-          "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
-          "unordered_erase",
+          "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+          "erase_value_from_bucket",
+          "tsl::detail_ordered_hash::ordered_hash::find_key",
+          "find_key",
           "tsl::detail_ordered_hash::ordered_hash::bucket_count",
           "bucket_count",
           "tsl::detail_ordered_hash::ordered_hash::insert_index",
           "insert_index",
           "tsl::detail_ordered_hash::ordered_hash::rehash",
           "rehash",
-          "tsl::detail_ordered_hash::ordered_hash::find_key",
-          "find_key",
-          "tsl::ordered_map::max_bucket_count",
           "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
           "deserialize_impl",
+          "tsl::ordered_map::max_bucket_count",
           "tsl::detail_ordered_hash::ordered_hash::backward_shift",
           "backward_shift",
           "tsl::detail_ordered_hash::ordered_hash::max_size",
@@ -533,17 +586,20 @@
           "static_empty_bucket_ptr",
           "tsl::ordered_map::bucket_count",
           "tsl::detail_ordered_hash::bucket_entry::max_size",
-          "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
-          "serialize_impl",
-          "tsl::ordered_set::bucket_count",
           "tsl::detail_ordered_hash::ordered_hash::erase_impl",
           "erase_impl",
+          "tsl::ordered_set::bucket_count",
           "tsl::ordered_set::max_bucket_count",
-          "tsl::detail_ordered_hash::ordered_hash::erase",
-          "erase",
+          "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+          "serialize_impl",
           "tsl::detail_ordered_hash::ordered_hash::next_bucket",
-          "next_bucket"
-        ]
+          "next_bucket",
+          "tsl::detail_ordered_hash::ordered_hash::erase",
+          "erase"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.95
       },
       {
         "question_id": "q11",
@@ -559,8 +615,8 @@
           "include/tsl/ordered_hash.h",
           "tests/CMakeLists.txt",
           "README.md",
-          "include/tsl/ordered_set.h",
-          "cmake/tsl-ordered-mapConfig.cmake.in"
+          "tests/utils.h",
+          "include/tsl/ordered_set.h"
         ],
         "retrieved_symbols": [
           "tsl::ordered_map::try_emplace",
@@ -586,12 +642,14 @@
           "try_emplace_hint",
           "C++ hash map and hash set which preserves the order of insertion > Example > Serialization > Serialization with Boost Serialization and compression with zlib",
           "Serialization with Boost Serialization and compression with zlib",
+          "copy_constructible_only_test",
           "tsl::ordered_set::emplace",
           "tsl::ordered_map::empty",
-          "empty",
-          "tsl::ordered_map::emplace_at_position",
-          "emplace_at_position"
-        ]
+          "empty"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.85
       },
       {
         "question_id": "q12",
@@ -601,13 +659,12 @@
         "retrieved_files": [
           "include/tsl/ordered_map.h",
           "include/tsl/ordered_hash.h",
-          "tests/ordered_map_tests.cpp",
           "CMakeLists.txt",
-          "tests/CMakeLists.txt",
+          "tests/ordered_map_tests.cpp",
           "include/tsl/ordered_set.h",
+          "tests/CMakeLists.txt",
           "tests/ordered_set_tests.cpp",
-          "cmake/tsl-ordered-mapConfig.cmake.in",
-          "doxygen.conf"
+          "cmake/tsl-ordered-mapConfig.cmake.in"
         ],
         "retrieved_symbols": [
           "tsl::ordered_map::insert_or_assign",
@@ -622,11 +679,17 @@
           "tsl::ordered_set::insert",
           "tsl::detail_ordered_hash::ordered_hash",
           "ordered_hash",
+          "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+          "rehash_impl",
           "tsl::ordered_map::operator[]",
           "operator[]",
           "tsl::detail_ordered_hash::ordered_hash::insert_index",
-          "insert_index"
-        ]
+          "insert_index",
+          "tsl::detail_ordered_hash::ordered_hash::insert"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.8421
       },
       {
         "question_id": "q13",
@@ -635,8 +698,8 @@
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_map.h",
-          "tests/ordered_map_tests.cpp",
           "CMakeLists.txt",
+          "tests/ordered_map_tests.cpp",
           "tests/CMakeLists.txt",
           "cmake/tsl-ordered-mapConfig.cmake.in",
           "include/tsl/ordered_hash.h",
@@ -647,22 +710,26 @@
           "tsl::ordered_map::at",
           "at",
           "BOOST_AUTO_TEST_CASE",
-          "tsl::ordered_map",
-          "ordered_map",
           "BOOST_AUTO_TEST_CASE_TEMPLATE",
+          "tsl::ordered_map::ordered_map",
+          "ordered_map",
           "tsl::detail_ordered_hash::ordered_hash::erase",
           "erase",
-          "C++ hash map and hash set which preserves the order of insertion > Installation",
-          "Installation",
           "tsl::ordered_map::equal_range",
           "equal_range",
+          "C++ hash map and hash set which preserves the order of insertion > Installation",
+          "Installation",
           "tsl::ordered_map::operator[]",
           "operator[]",
+          "tsl::ordered_map",
           "tsl::ordered_map::contains",
           "contains",
           "tsl::ordered_map::find",
           "find"
-        ]
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.4211
       },
       {
         "question_id": "q14",
@@ -676,17 +743,17 @@
           "README.md",
           "CMakeLists.txt",
           "include/tsl/ordered_map.h",
-          "tests/CMakeLists.txt",
-          "tests/ordered_map_tests.cpp"
+          "tests/ordered_map_tests.cpp",
+          "tests/CMakeLists.txt"
         ],
         "retrieved_symbols": [
           "tsl::ordered_set::erase",
           "erase",
           "tsl::ordered_set::unordered_erase",
           "unordered_erase",
-          "BOOST_AUTO_TEST_CASE",
           "tsl::ordered_set",
           "ordered_set",
+          "BOOST_AUTO_TEST_CASE",
           "tsl::detail_ordered_hash::ordered_hash::erase",
           "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
           "C++ hash map and hash set which preserves the order of insertion",
@@ -697,12 +764,11 @@
           "C++ hash map and hash set which preserves the order of insertion > Installation",
           "Installation",
           "C++ hash map and hash set which preserves the order of insertion > Example > Serialization > Serialization with Boost Serialization and compression with zlib",
-          "Serialization with Boost Serialization and compression with zlib",
-          "C++ hash map and hash set which preserves the order of insertion > Key features",
-          "Key features",
-          "C++ hash map and hash set which preserves the order of insertion > Exception Guarantees",
-          "Exception Guarantees"
-        ]
+          "Serialization with Boost Serialization and compression with zlib"
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.3103
       },
       {
         "question_id": "q15",
@@ -722,42 +788,56 @@
         "retrieved_symbols": [
           "tsl::ordered_set::contains",
           "contains",
-          "BOOST_AUTO_TEST_CASE",
-          "tsl::ordered_map::contains",
-          "tsl::ordered_set::values_container",
-          "values_container",
-          "tsl::detail_ordered_hash::ordered_hash::contains",
           "tsl::ordered_set",
           "ordered_set",
+          "BOOST_AUTO_TEST_CASE",
+          "tsl::ordered_map::contains",
+          "tsl::detail_ordered_hash::ordered_hash::contains",
+          "tsl::ordered_set::values_container",
+          "values_container",
           "BOOST_AUTO_TEST_CASE_TEMPLATE",
           "C++ hash map and hash set which preserves the order of insertion > Example > Heterogeneous lookup",
           "Heterogeneous lookup"
-        ]
+        ],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.4
       }
-    ]
+    ],
+    "span_overlap_hit_rate": 1.0,
+    "span_intact_hit_rate": 0.4666666666666667,
+    "mean_span_coverage": 0.8183,
+    "file_hits": 15,
+    "symbol_hits": 15,
+    "span_overlap_hits": 15,
+    "span_intact_hits": 7
   },
   "naive_summary": {
     "strategy": "naive",
     "total_questions": 15,
     "file_hit_rate": 1.0,
-    "symbol_hit_rate": 0.0,
+    "symbol_hit_rate": 0.9333333333333333,
     "any_hit_rate": 1.0,
     "results": [
       {
         "question_id": "q01",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
-          "include/tsl/ordered_map.h"
+          "include/tsl/ordered_map.h",
+          "include/tsl/ordered_set.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.8315
       },
       {
         "question_id": "q02",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
@@ -765,98 +845,127 @@
           "tests/ordered_set_tests.cpp",
           "tests/CMakeLists.txt"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.8684
       },
       {
         "question_id": "q03",
         "file_hit": true,
-        "symbol_hit": false,
-        "any_hit": true,
-        "retrieved_files": [
-          "include/tsl/ordered_hash.h",
-          "include/tsl/ordered_map.h",
-          "README.md"
-        ],
-        "retrieved_symbols": []
-      },
-      {
-        "question_id": "q04",
-        "file_hit": true,
-        "symbol_hit": false,
-        "any_hit": true,
-        "retrieved_files": [
-          "include/tsl/ordered_hash.h"
-        ],
-        "retrieved_symbols": []
-      },
-      {
-        "question_id": "q05",
-        "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
           "include/tsl/ordered_map.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
-        "question_id": "q06",
+        "question_id": "q04",
         "file_hit": true,
-        "symbol_hit": false,
-        "any_hit": true,
-        "retrieved_files": [
-          "include/tsl/ordered_hash.h"
-        ],
-        "retrieved_symbols": []
-      },
-      {
-        "question_id": "q07",
-        "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
           "include/tsl/ordered_set.h",
           "include/tsl/ordered_map.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": false,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.0
+      },
+      {
+        "question_id": "q05",
+        "file_hit": true,
+        "symbol_hit": true,
+        "any_hit": true,
+        "retrieved_files": [
+          "include/tsl/ordered_hash.h",
+          "include/tsl/ordered_map.h"
+        ],
+        "retrieved_symbols": [],
+        "span_overlap_hit": false,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.0
+      },
+      {
+        "question_id": "q06",
+        "file_hit": true,
+        "symbol_hit": true,
+        "any_hit": true,
+        "retrieved_files": [
+          "include/tsl/ordered_hash.h",
+          "include/tsl/ordered_map.h"
+        ],
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
+      },
+      {
+        "question_id": "q07",
+        "file_hit": true,
+        "symbol_hit": true,
+        "any_hit": true,
+        "retrieved_files": [
+          "include/tsl/ordered_hash.h",
+          "include/tsl/ordered_set.h",
+          "include/tsl/ordered_map.h"
+        ],
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.9062
       },
       {
         "question_id": "q08",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "tests/ordered_map_tests.cpp",
           "include/tsl/ordered_map.h",
           "include/tsl/ordered_set.h",
-          "include/tsl/ordered_hash.h",
-          "tests/ordered_set_tests.cpp",
-          "CMakeLists.txt"
+          "include/tsl/ordered_hash.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q09",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "include/tsl/ordered_hash.h",
-          "tests/ordered_map_tests.cpp"
+          "tests/ordered_map_tests.cpp",
+          "include/tsl/ordered_set.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 0.4625
       },
       {
         "question_id": "q10",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
-          "include/tsl/ordered_hash.h"
+          "include/tsl/ordered_hash.h",
+          "include/tsl/ordered_map.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.6
       },
       {
         "question_id": "q11",
@@ -870,62 +979,3391 @@
           "include/tsl/ordered_hash.h",
           "src/tsl.ordered_map.cppm"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": false,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.0
       },
       {
         "question_id": "q12",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "tests/ordered_map_tests.cpp",
-          "include/tsl/ordered_hash.h",
           "include/tsl/ordered_map.h",
-          "CMakeLists.txt"
+          "include/tsl/ordered_hash.h",
+          "CMakeLists.txt",
+          "tests/ordered_set_tests.cpp"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       },
       {
         "question_id": "q13",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "tests/ordered_map_tests.cpp",
           "include/tsl/ordered_map.h",
-          "tsl-ordered-map.natvis",
           "CMakeLists.txt",
+          "tsl-ordered-map.natvis",
           "src/tsl.ordered_map.cppm"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.1579
       },
       {
         "question_id": "q14",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "tests/ordered_set_tests.cpp",
           "include/tsl/ordered_set.h",
           "tests/ordered_map_tests.cpp",
           "include/tsl/ordered_hash.h",
-          "README.md"
+          "README.md",
+          "include/tsl/ordered_map.h"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": false,
+        "span_intact_hit": false,
+        "span_coverage_ratio": 0.0
       },
       {
         "question_id": "q15",
         "file_hit": true,
-        "symbol_hit": false,
+        "symbol_hit": true,
         "any_hit": true,
         "retrieved_files": [
           "tests/ordered_set_tests.cpp",
           "include/tsl/ordered_set.h",
           "tests/ordered_map_tests.cpp",
-          "src/tsl.ordered_map.cppm"
+          "src/tsl.ordered_map.cppm",
+          "cmake/tsl-ordered-mapConfig.cmake.in"
         ],
-        "retrieved_symbols": []
+        "retrieved_symbols": [],
+        "span_overlap_hit": true,
+        "span_intact_hit": true,
+        "span_coverage_ratio": 1.0
       }
-    ]
-  }
+    ],
+    "span_overlap_hit_rate": 0.7333333333333333,
+    "span_intact_hit_rate": 0.4,
+    "mean_span_coverage": 0.5884,
+    "file_hits": 15,
+    "symbol_hits": 14,
+    "span_overlap_hits": 11,
+    "span_intact_hits": 6
+  },
+  "budget_sweep": [
+    {
+      "context_token_budget": 1000,
+      "ast_summary": {
+        "strategy": "ast",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 1.0,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
+              "truncate_hash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "max_size"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.5056
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert",
+              "insert",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_set::back",
+              "back",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::ordered_map::rehash",
+              "tsl::ordered_set::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::rend",
+              "rend"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::grow_on_high_load",
+              "grow_on_high_load",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::max_load_factor",
+              "max_load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::load_factor",
+              "load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::ordered_map::max_load_factor"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "bucket_entry"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::find",
+              "find",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::ordered_map::find",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.75
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "tsl::ordered_map::serialize"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.9875
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two",
+              "round_up_to_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::try_emplace",
+              "try_emplace",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::emplace",
+              "emplace",
+              "tsl::ordered_map::empty",
+              "empty"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.85
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "tsl::ordered_map::insert",
+              "insert",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_set::insert"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8421
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::at",
+              "at",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::ordered_map",
+              "ordered_map"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4211
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::erase",
+              "erase",
+              "tsl::ordered_set::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.3103
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::contains",
+              "contains",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::contains"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4
+          }
+        ],
+        "span_overlap_hit_rate": 1.0,
+        "span_intact_hit_rate": 0.4666666666666667,
+        "mean_span_coverage": 0.7911,
+        "file_hits": 15,
+        "symbol_hits": 15,
+        "span_overlap_hits": 15,
+        "span_intact_hits": 7
+      },
+      "naive_summary": {
+        "strategy": "naive",
+        "total_questions": 15,
+        "file_hit_rate": 0.8,
+        "symbol_hit_rate": 0.2,
+        "any_hit_rate": 0.8,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/CMakeLists.txt",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.9062
+          },
+          {
+            "question_id": "q08",
+            "file_hit": false,
+            "symbol_hit": false,
+            "any_hit": false,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.5
+          },
+          {
+            "question_id": "q11",
+            "file_hit": false,
+            "symbol_hit": false,
+            "any_hit": false,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "tsl-ordered-map.natvis"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q14",
+            "file_hit": false,
+            "symbol_hit": false,
+            "any_hit": false,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          }
+        ],
+        "span_overlap_hit_rate": 0.13333333333333333,
+        "span_intact_hit_rate": 0.0,
+        "mean_span_coverage": 0.0937,
+        "file_hits": 12,
+        "symbol_hits": 3,
+        "span_overlap_hits": 2,
+        "span_intact_hits": 0
+      }
+    },
+    {
+      "context_token_budget": 2000,
+      "ast_summary": {
+        "strategy": "ast",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 1.0,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
+              "truncate_hash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "max_size",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash_ref",
+              "truncated_hash_ref",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "serialize",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::bucket_entry::empty",
+              "empty",
+              "tsl::detail_ordered_hash::bucket_entry::clear",
+              "clear",
+              "tsl::detail_ordered_hash::bucket_entry::set_index",
+              "set_index",
+              "tsl::detail_ordered_hash::bucket_entry::index_ref",
+              "index_ref"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.764
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert",
+              "insert",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_hint",
+              "insert_hint",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::ordered_map::insert",
+              "tsl::ordered_set::insert"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_set::back",
+              "back",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::ordered_map::rehash",
+              "tsl::ordered_set::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::grow_on_high_load",
+              "grow_on_high_load",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::max_load_factor",
+              "max_load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::load_factor",
+              "load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "identity_hash"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::find",
+              "find",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::ordered_map::find",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key",
+              "tsl::detail_ordered_hash::ordered_hash::hash_key",
+              "hash_key",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "contains",
+              "tsl::ordered_set::find"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.75
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator",
+              "ordered_iterator",
+              "tsl::ordered_map::unordered_erase",
+              "tsl::ordered_set::unordered_erase",
+              "tsl::ordered_set::erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::ordered_map::serialize",
+              "tsl::ordered_set::serialize",
+              "serializer::serialize_impl"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.9875
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two",
+              "round_up_to_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase_if",
+              "erase_if"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "CMakeLists.txt",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::try_emplace",
+              "try_emplace",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::try_emplace_at_position",
+              "try_emplace_at_position",
+              "tsl::ordered_map::emplace",
+              "emplace",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace",
+              "custom_allocator::construct",
+              "construct",
+              "tsl::ordered_map::empty",
+              "empty"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.85
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "tsl::ordered_map::insert",
+              "insert",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::ordered_set::insert"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8421
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::at",
+              "at",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::ordered_map::ordered_map",
+              "ordered_map"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4211
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_hash.h",
+              "README.md",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::erase",
+              "erase",
+              "tsl::ordered_set::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "C++ hash map and hash set which preserves the order of insertion",
+              "tsl::ordered_map",
+              "ordered_map"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.3103
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::contains",
+              "contains",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::contains",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "tsl::ordered_set::values_container",
+              "values_container"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4
+          }
+        ],
+        "span_overlap_hit_rate": 1.0,
+        "span_intact_hit_rate": 0.4666666666666667,
+        "mean_span_coverage": 0.8083,
+        "file_hits": 15,
+        "symbol_hits": 15,
+        "span_overlap_hits": 15,
+        "span_intact_hits": 7
+      },
+      "naive_summary": {
+        "strategy": "naive",
+        "total_questions": 15,
+        "file_hit_rate": 0.9333333333333333,
+        "symbol_hit_rate": 0.4666666666666667,
+        "any_hit_rate": 0.9333333333333333,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8315
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/CMakeLists.txt",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.9062
+          },
+          {
+            "question_id": "q08",
+            "file_hit": false,
+            "symbol_hit": false,
+            "any_hit": false,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.4625
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.5
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "tsl-ordered-map.natvis"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          }
+        ],
+        "span_overlap_hit_rate": 0.4,
+        "span_intact_hit_rate": 0.2,
+        "mean_span_coverage": 0.3133,
+        "file_hits": 14,
+        "symbol_hits": 7,
+        "span_overlap_hits": 6,
+        "span_intact_hits": 3
+      }
+    },
+    {
+      "context_token_budget": 4000,
+      "ast_summary": {
+        "strategy": "ast",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 1.0,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
+              "truncate_hash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "max_size",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash_ref",
+              "truncated_hash_ref",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::bucket_entry::empty",
+              "empty",
+              "tsl::detail_ordered_hash::bucket_entry::clear",
+              "clear",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::set_index",
+              "set_index",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_count",
+              "bucket_count"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.7191
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert",
+              "insert",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_hint",
+              "insert_hint",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace",
+              "try_emplace",
+              "tsl::ordered_map::insert",
+              "tsl::ordered_set::insert",
+              "tsl::ordered_map::operator[]",
+              "operator[]"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_set::back",
+              "back",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::ordered_map::unordered_erase",
+              "unordered_erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::ordered_map::rehash",
+              "tsl::ordered_set::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::rend",
+              "rend"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h",
+              "include/tsl/ordered_map.h",
+              "README.md"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::grow_on_high_load",
+              "grow_on_high_load",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::max_load_factor",
+              "max_load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::load_factor",
+              "load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "mod_hash",
+              "identity_hash",
+              "tsl::ordered_map::max_load_factor",
+              "C++ hash map and hash set which preserves the order of insertion",
+              "C++ hash map and hash set which preserves the order of insertion > Example",
+              "Example",
+              "tsl::ordered_map::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::iterator_to_index",
+              "iterator_to_index",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::empty",
+              "empty",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::detail_ordered_hash::bucket_entry::set_index",
+              "set_index",
+              "tsl::detail_ordered_hash::bucket_entry::clear",
+              "clear",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::bucket_entry::index_ref",
+              "index_ref",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::find",
+              "find",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::ordered_map::find",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::hash_key",
+              "hash_key",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "contains"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.75
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt",
+              "README.md",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator",
+              "ordered_iterator",
+              "tsl::ordered_map::unordered_erase",
+              "tsl::ordered_set::unordered_erase",
+              "tsl::ordered_set::erase",
+              "BOOST_AUTO_TEST_CASE",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::ordered_map::serialize",
+              "tsl::ordered_set::serialize",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "serializer::serialize_impl",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "deserializer"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.9875
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two",
+              "round_up_to_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase_if",
+              "erase_if",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::max_bucket_count",
+              "max_bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::is_power_of_two",
+              "is_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_count",
+              "bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::ordered_map::max_bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::ordered_map::bucket_count"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.95
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "CMakeLists.txt",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::try_emplace",
+              "try_emplace",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::try_emplace_at_position",
+              "try_emplace_at_position",
+              "tsl::ordered_map::emplace",
+              "emplace",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace",
+              "custom_allocator::construct",
+              "construct",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::emplace_hint",
+              "emplace_hint",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace_hint",
+              "try_emplace_hint"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.85
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/CMakeLists.txt",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "tsl::ordered_map::insert",
+              "insert",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::ordered_set::insert",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::ordered_map::operator[]",
+              "operator[]"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8421
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt",
+              "cmake/tsl-ordered-mapConfig.cmake.in",
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_set_tests.cpp",
+              "README.md"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::at",
+              "at",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::ordered_map::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "tsl::ordered_map::equal_range",
+              "equal_range",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4211
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_hash.h",
+              "README.md",
+              "CMakeLists.txt",
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::erase",
+              "erase",
+              "tsl::ordered_set::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "C++ hash map and hash set which preserves the order of insertion",
+              "C++ hash map and hash set which preserves the order of insertion > Differences compared to `std::unordered_map`",
+              "Differences compared to `std::unordered_map`",
+              "tsl::ordered_map",
+              "ordered_map",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation",
+              "C++ hash map and hash set which preserves the order of insertion > Exception Guarantees",
+              "Exception Guarantees"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.3103
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::contains",
+              "contains",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::contains",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "tsl::ordered_set::values_container",
+              "values_container",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4
+          }
+        ],
+        "span_overlap_hit_rate": 1.0,
+        "span_intact_hit_rate": 0.4666666666666667,
+        "mean_span_coverage": 0.8153,
+        "file_hits": 15,
+        "symbol_hits": 15,
+        "span_overlap_hits": 15,
+        "span_intact_hits": 7
+      },
+      "naive_summary": {
+        "strategy": "naive",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 0.8,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8315
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8684
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.9062
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.4625
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.6
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "tsl-ordered-map.natvis",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.1579
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          }
+        ],
+        "span_overlap_hit_rate": 0.6666666666666666,
+        "span_intact_hit_rate": 0.3333333333333333,
+        "mean_span_coverage": 0.5218,
+        "file_hits": 15,
+        "symbol_hits": 12,
+        "span_overlap_hits": 10,
+        "span_intact_hits": 5
+      }
+    },
+    {
+      "context_token_budget": 6000,
+      "ast_summary": {
+        "strategy": "ast",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 1.0,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
+              "truncate_hash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "max_size",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash_ref",
+              "truncated_hash_ref",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::bucket_entry::empty",
+              "empty",
+              "tsl::detail_ordered_hash::bucket_entry::clear",
+              "clear",
+              "tsl::detail_ordered_hash::ordered_hash::erase_if",
+              "erase_if",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::set_index",
+              "set_index",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::bucket_entry::index_ref",
+              "index_ref",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_count",
+              "bucket_count"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.764
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/CMakeLists.txt",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert",
+              "insert",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_hint",
+              "insert_hint",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace",
+              "try_emplace",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::insert",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "tsl::ordered_set::insert",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_map::operator[]",
+              "operator[]",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position",
+              "insert_at_position"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_set::back",
+              "back",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::ordered_map::unordered_erase",
+              "unordered_erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "doxygen.conf",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::ordered_map::rehash",
+              "tsl::ordered_set::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash::erase_if",
+              "erase_if",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rend",
+              "rend",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/utils.h",
+              "include/tsl/ordered_map.h",
+              "README.md",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::grow_on_high_load",
+              "grow_on_high_load",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::max_load_factor",
+              "max_load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::load_factor",
+              "load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "std::hash",
+              "hash",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "mod_hash",
+              "identity_hash",
+              "tsl::ordered_map::max_load_factor",
+              "C++ hash map and hash set which preserves the order of insertion",
+              "C++ hash map and hash set which preserves the order of insertion > Example",
+              "Example",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::ordered_map::rehash",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::ordered_set::max_load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::swap",
+              "swap",
+              "tsl::ordered_map::load_factor",
+              "tsl::detail_ordered_hash::ordered_hash::operator=",
+              "operator=",
+              "tsl::ordered_set::rehash",
+              "C++ hash map and hash set which preserves the order of insertion > Example > Heterogeneous lookup",
+              "Heterogeneous lookup",
+              "tsl::ordered_set::load_factor",
+              "C++ hash map and hash set which preserves the order of insertion > Example > Serialization",
+              "Serialization",
+              "tsl::ordered_map::reserve"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::bucket_entry::truncated_hash",
+              "truncated_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::iterator_to_index",
+              "iterator_to_index",
+              "tsl::detail_ordered_hash::bucket_entry::bucket_entry",
+              "bucket_entry",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::bucket_entry",
+              "tsl::detail_ordered_hash::bucket_entry::index",
+              "index",
+              "tsl::detail_ordered_hash::bucket_entry::set_hash",
+              "set_hash",
+              "tsl::detail_ordered_hash::bucket_entry::empty",
+              "empty",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::detail_ordered_hash::bucket_entry::set_index",
+              "set_index",
+              "tsl::detail_ordered_hash::bucket_entry::clear",
+              "clear",
+              "tsl::detail_ordered_hash::ordered_hash::shift_indexes_in_buckets",
+              "shift_indexes_in_buckets",
+              "tsl::detail_ordered_hash::bucket_entry::index_ref",
+              "index_ref",
+              "tsl::ordered_set::operator()",
+              "operator()",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr",
+              "tsl::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::bucket_entry::truncate_hash",
+              "truncate_hash",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "max_size",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::find",
+              "find",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::ordered_map::find",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::hash_key",
+              "hash_key",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "contains",
+              "tsl::detail_ordered_hash::ordered_hash::key_eq",
+              "key_eq",
+              "tsl::ordered_set::find",
+              "tsl::ordered_set::operator()",
+              "operator()",
+              "tsl::ordered_map",
+              "ordered_map",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::detail_ordered_hash::ordered_hash::equal_range",
+              "equal_range"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.75
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt",
+              "README.md",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::erase",
+              "erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator",
+              "ordered_iterator",
+              "tsl::ordered_map::unordered_erase",
+              "tsl::ordered_set::unordered_erase",
+              "tsl::ordered_set::erase",
+              "BOOST_AUTO_TEST_CASE",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "C++ hash map and hash set which preserves the order of insertion"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/utils.h",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::serialize",
+              "serialize",
+              "tsl::detail_ordered_hash::bucket_entry::serialize",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize",
+              "deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::ordered_map::serialize",
+              "tsl::ordered_set::serialize",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "serializer::serialize_impl",
+              "tsl::detail_ordered_hash::bucket_entry::deserialize",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "deserializer",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::release",
+              "release"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.9875
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::detail_ordered_hash::ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::detail_ordered_hash::ordered_hash::distance_from_ideal_bucket",
+              "distance_from_ideal_bucket",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::round_up_to_power_of_two",
+              "round_up_to_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_for_hash",
+              "bucket_for_hash",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::detail_ordered_hash::ordered_hash::erase_if",
+              "erase_if",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::detail_ordered_hash::ordered_hash::reserve",
+              "reserve",
+              "tsl::detail_ordered_hash::ordered_hash::max_bucket_count",
+              "max_bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::insert_impl",
+              "insert_impl",
+              "tsl::detail_ordered_hash::ordered_hash::is_power_of_two",
+              "is_power_of_two",
+              "tsl::detail_ordered_hash::ordered_hash::erase_value_from_bucket",
+              "erase_value_from_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::find_key",
+              "find_key",
+              "tsl::detail_ordered_hash::ordered_hash::bucket_count",
+              "bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::rehash",
+              "rehash",
+              "tsl::detail_ordered_hash::ordered_hash::deserialize_impl",
+              "deserialize_impl",
+              "tsl::ordered_map::max_bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::backward_shift",
+              "backward_shift",
+              "tsl::detail_ordered_hash::ordered_hash::max_size",
+              "max_size",
+              "tsl::detail_ordered_hash::ordered_hash::static_empty_bucket_ptr",
+              "static_empty_bucket_ptr",
+              "tsl::ordered_map::bucket_count",
+              "tsl::detail_ordered_hash::bucket_entry::max_size",
+              "tsl::detail_ordered_hash::ordered_hash::erase_impl",
+              "erase_impl",
+              "tsl::ordered_set::bucket_count",
+              "tsl::ordered_set::max_bucket_count",
+              "tsl::detail_ordered_hash::ordered_hash::serialize_impl",
+              "serialize_impl",
+              "tsl::detail_ordered_hash::ordered_hash::next_bucket",
+              "next_bucket",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.95
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "CMakeLists.txt",
+              "include/tsl/ordered_hash.h",
+              "tests/CMakeLists.txt",
+              "README.md",
+              "tests/utils.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::try_emplace",
+              "try_emplace",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::try_emplace_at_position",
+              "try_emplace_at_position",
+              "tsl::ordered_map::emplace",
+              "emplace",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace",
+              "custom_allocator::construct",
+              "construct",
+              "tsl::detail_ordered_hash::ordered_hash::ordered_iterator::key",
+              "key",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_map::emplace_hint",
+              "emplace_hint",
+              "tsl::detail_ordered_hash::ordered_hash::try_emplace_hint",
+              "try_emplace_hint",
+              "C++ hash map and hash set which preserves the order of insertion > Example > Serialization > Serialization with Boost Serialization and compression with zlib",
+              "Serialization with Boost Serialization and compression with zlib",
+              "copy_constructible_only_test",
+              "tsl::ordered_set::emplace",
+              "tsl::ordered_map::empty",
+              "empty"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.85
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/CMakeLists.txt",
+              "tests/ordered_set_tests.cpp",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::insert_or_assign",
+              "insert_or_assign",
+              "tsl::detail_ordered_hash::ordered_hash::insert_or_assign",
+              "tsl::ordered_map::insert",
+              "insert",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::detail_ordered_hash::ordered_hash::insert_at_position_impl",
+              "insert_at_position_impl",
+              "tsl::ordered_set::insert",
+              "tsl::detail_ordered_hash::ordered_hash",
+              "ordered_hash",
+              "tsl::detail_ordered_hash::ordered_hash::rehash_impl",
+              "rehash_impl",
+              "tsl::ordered_map::operator[]",
+              "operator[]",
+              "tsl::detail_ordered_hash::ordered_hash::insert_index",
+              "insert_index",
+              "tsl::detail_ordered_hash::ordered_hash::insert"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8421
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt",
+              "cmake/tsl-ordered-mapConfig.cmake.in",
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_set_tests.cpp",
+              "README.md"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_map::at",
+              "at",
+              "BOOST_AUTO_TEST_CASE",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "tsl::ordered_map::ordered_map",
+              "ordered_map",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "erase",
+              "tsl::ordered_map::equal_range",
+              "equal_range",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation",
+              "tsl::ordered_map::operator[]",
+              "operator[]",
+              "tsl::ordered_map",
+              "tsl::ordered_map::contains",
+              "contains",
+              "tsl::ordered_map::find",
+              "find"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4211
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_hash.h",
+              "README.md",
+              "CMakeLists.txt",
+              "include/tsl/ordered_map.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/CMakeLists.txt"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::erase",
+              "erase",
+              "tsl::ordered_set::unordered_erase",
+              "unordered_erase",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::detail_ordered_hash::ordered_hash::erase",
+              "tsl::detail_ordered_hash::ordered_hash::unordered_erase",
+              "C++ hash map and hash set which preserves the order of insertion",
+              "C++ hash map and hash set which preserves the order of insertion > Differences compared to `std::unordered_map`",
+              "Differences compared to `std::unordered_map`",
+              "tsl::ordered_map",
+              "ordered_map",
+              "C++ hash map and hash set which preserves the order of insertion > Installation",
+              "Installation",
+              "C++ hash map and hash set which preserves the order of insertion > Example > Serialization > Serialization with Boost Serialization and compression with zlib",
+              "Serialization with Boost Serialization and compression with zlib"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.3103
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/custom_allocator_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "README.md"
+            ],
+            "retrieved_symbols": [
+              "tsl::ordered_set::contains",
+              "contains",
+              "tsl::ordered_set",
+              "ordered_set",
+              "BOOST_AUTO_TEST_CASE",
+              "tsl::ordered_map::contains",
+              "tsl::detail_ordered_hash::ordered_hash::contains",
+              "tsl::ordered_set::values_container",
+              "values_container",
+              "BOOST_AUTO_TEST_CASE_TEMPLATE",
+              "C++ hash map and hash set which preserves the order of insertion > Example > Heterogeneous lookup",
+              "Heterogeneous lookup"
+            ],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.4
+          }
+        ],
+        "span_overlap_hit_rate": 1.0,
+        "span_intact_hit_rate": 0.4666666666666667,
+        "mean_span_coverage": 0.8183,
+        "file_hits": 15,
+        "symbol_hits": 15,
+        "span_overlap_hits": 15,
+        "span_intact_hits": 7
+      },
+      "naive_summary": {
+        "strategy": "naive",
+        "total_questions": 15,
+        "file_hit_rate": 1.0,
+        "symbol_hit_rate": 0.9333333333333333,
+        "any_hit_rate": 1.0,
+        "results": [
+          {
+            "question_id": "q01",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8315
+          },
+          {
+            "question_id": "q02",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_map_tests.cpp",
+              "tests/ordered_set_tests.cpp",
+              "tests/CMakeLists.txt"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.8684
+          },
+          {
+            "question_id": "q03",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q04",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q05",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q06",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q07",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.9062
+          },
+          {
+            "question_id": "q08",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_set.h",
+              "include/tsl/ordered_hash.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q09",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_set.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 0.4625
+          },
+          {
+            "question_id": "q10",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "include/tsl/ordered_hash.h",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.6
+          },
+          {
+            "question_id": "q11",
+            "file_hit": true,
+            "symbol_hit": false,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "tsl-ordered-map.natvis",
+              "include/tsl/ordered_hash.h",
+              "src/tsl.ordered_map.cppm"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q12",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "include/tsl/ordered_hash.h",
+              "CMakeLists.txt",
+              "tests/ordered_set_tests.cpp"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          },
+          {
+            "question_id": "q13",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_map.h",
+              "CMakeLists.txt",
+              "tsl-ordered-map.natvis",
+              "src/tsl.ordered_map.cppm"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.1579
+          },
+          {
+            "question_id": "q14",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "include/tsl/ordered_hash.h",
+              "README.md",
+              "include/tsl/ordered_map.h"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": false,
+            "span_intact_hit": false,
+            "span_coverage_ratio": 0.0
+          },
+          {
+            "question_id": "q15",
+            "file_hit": true,
+            "symbol_hit": true,
+            "any_hit": true,
+            "retrieved_files": [
+              "tests/ordered_set_tests.cpp",
+              "include/tsl/ordered_set.h",
+              "tests/ordered_map_tests.cpp",
+              "src/tsl.ordered_map.cppm",
+              "cmake/tsl-ordered-mapConfig.cmake.in"
+            ],
+            "retrieved_symbols": [],
+            "span_overlap_hit": true,
+            "span_intact_hit": true,
+            "span_coverage_ratio": 1.0
+          }
+        ],
+        "span_overlap_hit_rate": 0.7333333333333333,
+        "span_intact_hit_rate": 0.4,
+        "mean_span_coverage": 0.5884,
+        "file_hits": 15,
+        "symbol_hits": 14,
+        "span_overlap_hits": 11,
+        "span_intact_hits": 6
+      }
+    }
+  ]
 }
