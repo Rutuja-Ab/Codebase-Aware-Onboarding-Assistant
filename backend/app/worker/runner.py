@@ -37,7 +37,10 @@ def run_job_stages(
             update_job_stage(session, job=job, stage=stage)
             step_fn()
     except RepositoryDeletedCancellation:
-        logger.info("Job canceled because parent repository was deleted", extra={"job_id": str(job.id)})
+        logger.info(
+            "Job canceled because parent repository was deleted",
+            extra={"job_id": str(job.id)},
+        )
         raise
     except ProviderError as exc:
         logger.warning(

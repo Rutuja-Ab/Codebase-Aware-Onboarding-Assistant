@@ -1,4 +1,4 @@
-"""Integration tests for Phase 19 incremental re-index, cooldown, equivalence, and failure isolation."""
+"""Integration tests for Phase 19 incremental re-index, cooldown, equivalence, and safety."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -169,7 +169,12 @@ def test_reindex_api_auth_preconditions_cooldown_and_unchanged_sha_short_circuit
         initial_job_id = UUID(created.json()["job"]["id"])
 
         # Auth & CSRF gates
-        assert anon_client.post(f"/api/v1/repos/{repo_id}/reindex", headers=_CSRF_HEADERS).status_code == 401
+        assert (
+            anon_client.post(
+                f"/api/v1/repos/{repo_id}/reindex", headers=_CSRF_HEADERS
+            ).status_code
+            == 401
+        )
         assert client_a.post(f"/api/v1/repos/{repo_id}/reindex").status_code == 403
         assert (
             client_b.post(f"/api/v1/repos/{repo_id}/reindex", headers=_CSRF_HEADERS).status_code
@@ -238,7 +243,7 @@ def test_reindex_api_auth_preconditions_cooldown_and_unchanged_sha_short_circuit
         assert in_prog.status_code == 409
         assert in_prog.json()["error"]["code"] == ErrorCode.JOB_IN_PROGRESS.value
 
-        # Worker sees identical head_sha -> short-circuits without archive download or embedder calls
+        # Worker sees same head_sha -> short-circuits without archive download or embedder calls
         embedder.embedded_batches.clear()
         github.download_calls = 0
         res2 = process_next_queued_job(
@@ -332,7 +337,11 @@ def test_incremental_reindex_matches_full_index_and_failure_keeps_ready_index(
         db_session,
         repo=repo_inc,
         github=FakeGitHubClient(
-            {(owner, name_inc): FakeRepoFixture(RepoMetadata(owner, name_inc, "main", False, 20, sha1), files_v1)}
+            {
+                (owner, name_inc): FakeRepoFixture(
+                    RepoMetadata(owner, name_inc, "main", False, 20, sha1), files_v1
+                )
+            }
         ),
         embedder=embedder,
         embedding_model="gemini-embedding-001",
@@ -347,7 +356,11 @@ def test_incremental_reindex_matches_full_index_and_failure_keeps_ready_index(
         db_session,
         repo=repo_inc,
         github=FakeGitHubClient(
-            {(owner, name_inc): FakeRepoFixture(RepoMetadata(owner, name_inc, "main", False, 20, sha2), files_v2)}
+            {
+                (owner, name_inc): FakeRepoFixture(
+                    RepoMetadata(owner, name_inc, "main", False, 20, sha2), files_v2
+                )
+            }
         ),
         embedder=embedder,
         embedding_model="gemini-embedding-001",
@@ -376,7 +389,11 @@ def test_incremental_reindex_matches_full_index_and_failure_keeps_ready_index(
         db_session,
         repo=repo_full,
         github=FakeGitHubClient(
-            {(owner, name_full): FakeRepoFixture(RepoMetadata(owner, name_full, "main", False, 20, sha2), files_v2)}
+            {
+                (owner, name_full): FakeRepoFixture(
+                    RepoMetadata(owner, name_full, "main", False, 20, sha2), files_v2
+                )
+            }
         ),
         embedder=FakeEmbeddingClient(),
         embedding_model="gemini-embedding-001",
@@ -388,7 +405,7 @@ def test_incremental_reindex_matches_full_index_and_failure_keeps_ready_index(
     assert inc_rows == full_rows
     assert all(row[2] != "removed.py" for row in inc_rows)
 
-    # 4. Failed incremental re-index leaves repo READY and sha2 chunks queryable (FR-7.3, DATABASE §3.4)
+    # 4. Failed incremental re-index keeps repo READY & sha2 chunks queryable (FR-7.3, DB §3.4)
     failing_job = create_job(db_session, repo_id=repo_inc.id, job_type=JobType.INDEX_INCREMENTAL)
     failed = index_repository(
         db_session,

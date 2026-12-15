@@ -1,25 +1,22 @@
 """Conversations, streamed Q&A, citation inspection, and feedback routes (API §4.4, §7.5)."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
     SESSION_COOKIE_NAME,
+    CallerIdentityDep,
+    ConversationTrackerDep,
+    DbSessionDep,
+    EmbeddingClientDep,
+    LLMClientDep,
+    SettingsDep,
     cookie_secure_flag,
-    get_caller_identity,
     get_client_ip_hash,
-    get_conversation_tracker,
-    get_db_session,
-    get_embedding_client,
-    get_llm_client,
-    get_settings,
 )
-from app.core.config import Settings
-from app.providers.embeddings.base import EmbeddingClient
-from app.providers.llm.base import LLMClient
 from app.schemas.conversations import (
     CitationDetail,
     ConversationDetailResponse,
@@ -30,7 +27,6 @@ from app.schemas.conversations import (
     PutFeedbackRequest,
 )
 from app.services.answering.conversation_service import (
-    ConversationTurnTracker,
     create_repo_conversation,
     get_citation_detail_for_caller,
     get_conversation_detail,
@@ -39,11 +35,10 @@ from app.services.answering.conversation_service import (
     put_message_feedback,
     stream_question_sse,
 )
-from app.services.auth.identity import CallerIdentity
 
 
 def build_conversations_router() -> APIRouter:
-    """Create /api/v1/repos/*/conversations, /conversations/*, /citations/*, /messages/*/feedback."""
+    """Create /api/v1 conversation, streaming message, citation, and feedback routes."""
     router = APIRouter(prefix="/api/v1", tags=["conversations"])
 
     @router.post(
@@ -54,9 +49,9 @@ def build_conversations_router() -> APIRouter:
     def create_conversation_endpoint(
         repo_id: uuid.UUID,
         response: Response,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
     ) -> ConversationSummary:
         summary, new_anon_token = create_repo_conversation(
             db,
@@ -80,10 +75,10 @@ def build_conversations_router() -> APIRouter:
     @router.get("/repos/{repo_id}/conversations", response_model=ConversationListResponse)
     def list_conversations_endpoint(
         repo_id: uuid.UUID,
-        limit: int = Query(default=20, ge=1, le=100),
-        cursor: str | None = Query(default=None),
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query()] = None,
     ) -> ConversationListResponse:
         return list_repo_conversations(
             db,
@@ -96,8 +91,8 @@ def build_conversations_router() -> APIRouter:
     @router.get("/conversations/{conversation_id}", response_model=ConversationDetailResponse)
     def get_conversation_endpoint(
         conversation_id: uuid.UUID,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> ConversationDetailResponse:
         return get_conversation_detail(db, conversation_id=conversation_id, caller=caller)
 
@@ -106,12 +101,12 @@ def build_conversations_router() -> APIRouter:
         conversation_id: uuid.UUID,
         payload: CreateMessageRequest,
         request: Request,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
-        embedder: EmbeddingClient = Depends(get_embedding_client),
-        llm: LLMClient = Depends(get_llm_client),
-        tracker: ConversationTurnTracker = Depends(get_conversation_tracker),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
+        embedder: EmbeddingClientDep,
+        llm: LLMClientDep,
+        tracker: ConversationTrackerDep,
     ) -> StreamingResponse:
         client_ip_hash = get_client_ip_hash(request, settings=settings)
         prepared = prepare_question_stream(
@@ -143,8 +138,8 @@ def build_conversations_router() -> APIRouter:
     @router.get("/citations/{citation_id}", response_model=CitationDetail)
     def get_citation_endpoint(
         citation_id: uuid.UUID,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> CitationDetail:
         return get_citation_detail_for_caller(db, citation_id=citation_id, caller=caller)
 
@@ -152,8 +147,8 @@ def build_conversations_router() -> APIRouter:
     def put_feedback_endpoint(
         message_id: uuid.UUID,
         payload: PutFeedbackRequest,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> FeedbackResponse:
         result = put_message_feedback(db, message_id=message_id, caller=caller, payload=payload)
         db.commit()

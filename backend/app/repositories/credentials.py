@@ -2,8 +2,10 @@
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any, cast
 
 from sqlalchemy import delete, select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from app.models.github_credential import GitHubCredential
@@ -53,4 +55,5 @@ def delete_credential_for_user(session: Session, *, user_id: uuid.UUID) -> bool:
         delete(GitHubCredential).where(GitHubCredential.user_id == user_id)
     )
     session.flush()
-    return bool(result.rowcount)
+    # SQLAlchemy DML execute() returns CursorResult; cast preserves strict mypy typing.
+    return bool(cast(CursorResult[Any], result).rowcount)

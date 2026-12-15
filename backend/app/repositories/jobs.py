@@ -14,7 +14,6 @@ from app.models.chunk import Chunk
 from app.models.enums import ChunkState, JobStage, JobStatus, JobType
 from app.models.job import Job
 from app.models.repository import Repository
-from app.models.repository import Repository
 
 
 def create_job(

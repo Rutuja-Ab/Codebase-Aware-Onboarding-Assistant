@@ -1,7 +1,7 @@
 """Identity-aware repository queries for the repositories table (DATABASE §7)."""
 
-from datetime import datetime
 import uuid
+from datetime import datetime
 
 from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.orm import Session

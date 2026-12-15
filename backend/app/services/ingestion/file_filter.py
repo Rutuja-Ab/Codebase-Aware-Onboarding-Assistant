@@ -109,7 +109,7 @@ class SourceFile:
 
 
 def is_ignored_path(rel_posix: str) -> bool:
-    """Return True if rel_posix matches ignored dependencies, build output, lockfiles, or binaries."""
+    """Return True if rel_posix matches ignored deps, build output, lockfiles, or binaries."""
     pure = PurePosixPath(rel_posix)
     lowered_parts = [part.lower() for part in pure.parts]
     if any(part in IGNORED_DIR_NAMES for part in lowered_parts[:-1]):

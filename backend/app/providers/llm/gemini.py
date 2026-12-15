@@ -149,7 +149,9 @@ class GeminiLLMClient:
 
             for attempt in range(self._max_retries + 1):
                 try:
-                    with self._client.stream("POST", url, json=payload, headers=headers) as response:
+                    with self._client.stream(
+                        "POST", url, json=payload, headers=headers
+                    ) as response:
                         if response.status_code == 429 or response.status_code >= 500:
                             response.read()
                             retry_after, rate_limit_reason, is_daily_quota = (
@@ -295,7 +297,11 @@ def _parse_generate_response(response: httpx.Response, *, fallback_model: str) -
             output_tokens = raw_out
 
     model_version = data.get("modelVersion")
-    model_name = model_version if isinstance(model_version, str) and model_version else fallback_model
+    model_name = (
+        model_version
+        if isinstance(model_version, str) and model_version
+        else fallback_model
+    )
     return LLMResponse(
         text=text,
         model=model_name,

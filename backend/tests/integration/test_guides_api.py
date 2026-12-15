@@ -1,4 +1,4 @@
-"""Integration tests for onboarding guide generation, resume, pruning, quota refund, and download."""
+"""Integration tests for onboarding guide generation, resume, pruning, quota, and download."""
 
 import os
 from urllib.parse import parse_qs, urlsplit
@@ -12,7 +12,7 @@ from app.core.errors import ErrorCode
 from app.db.session import create_db_engine, create_session_factory
 from app.main import create_app
 from app.models.citation import Citation
-from app.models.enums import JobStatus, RepoStatus
+from app.models.enums import JobStatus
 from app.models.onboarding_guide import OnboardingGuide
 from app.models.repository import Repository
 from app.models.user import User
@@ -94,7 +94,7 @@ def test_guides_lifecycle_resume_pruning_download_and_auth() -> None:
                     "README.md": (
                         f"# {slug}\n\n"
                         "Install dependencies with `pip install -e .` and run `pytest`.\n"
-                    ).encode("utf-8"),
+                    ).encode(),
                     "src/app.py": (
                         b"class Engine:\n"
                         b'    """Core orchestration class."""\n'
@@ -289,7 +289,9 @@ def test_guide_quota_enforcement_and_refund_on_zero_section_failure() -> None:
     repo_id: UUID | None = None
 
     try:
-        created = client.post("/api/v1/repos", json={"url": f"pallets/{slug}"}, headers=_CSRF_HEADERS)
+        created = client.post(
+            "/api/v1/repos", json={"url": f"pallets/{slug}"}, headers=_CSRF_HEADERS
+        )
         repo_id = UUID(created.json()["repo"]["id"])
         idx = process_next_queued_job(
             session_factory,

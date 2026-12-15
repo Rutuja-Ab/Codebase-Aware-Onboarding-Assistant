@@ -1,4 +1,4 @@
-"""Security tests for SSRF URL/redirect guards and malicious archive rejection (ARCHITECTURE §14)."""
+"""Security tests for SSRF URL/redirect guards and archive rejection (ARCHITECTURE §14)."""
 
 import io
 import tarfile

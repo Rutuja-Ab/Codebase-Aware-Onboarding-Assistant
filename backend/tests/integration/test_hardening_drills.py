@@ -1,4 +1,4 @@
-"""Integration tests for Phase 23 hardening: worker lease recovery, outage drills, and NFR checks."""
+"""Integration tests for Phase 23 hardening: lease recovery, outage drills, and NFR checks."""
 
 import os
 import time
@@ -141,7 +141,7 @@ def test_worker_crash_lease_recovery_requeues_and_respects_max_attempts() -> Non
             job1_id = crashed_retryable.id
             job2_id = crashed_exhausted.id
 
-        # One worker cycle recovers both stale leases, clears staged rows, fails exhausted, and finishes retryable.
+        # One cycle recovers stale leases, clears staged rows, fails exhausted, finishes retry.
         worked = run_worker_cycle(
             SessionFactory,
             worker_id="recovery-worker",
@@ -257,7 +257,7 @@ def test_nfr_retrieval_streaming_latency_and_incremental_reuse(db_session: Sessi
     files_v1 = {
         f"src/mod_{idx}.py": (
             f"def func_{idx}(x: int) -> int:\n    return x + {idx}\n"
-        ).encode("utf-8")
+        ).encode()
         for idx in range(20)
     }
     files_v2 = {
@@ -276,7 +276,11 @@ def test_nfr_retrieval_streaming_latency_and_incremental_reuse(db_session: Sessi
         db_session,
         repo=repo,
         github=FakeGitHubClient(
-            {("psf", slug): FakeRepoFixture(RepoMetadata("psf", slug, "main", False, 40, sha1), files_v1)}
+            {
+                ("psf", slug): FakeRepoFixture(
+                    RepoMetadata("psf", slug, "main", False, 40, sha1), files_v1
+                )
+            }
         ),
         embedder=embedder,
         embedding_model="gemini-embedding-001",
@@ -292,7 +296,11 @@ def test_nfr_retrieval_streaming_latency_and_incremental_reuse(db_session: Sessi
         db_session,
         repo=repo,
         github=FakeGitHubClient(
-            {("psf", slug): FakeRepoFixture(RepoMetadata("psf", slug, "main", False, 42, sha2), files_v2)}
+            {
+                ("psf", slug): FakeRepoFixture(
+                    RepoMetadata("psf", slug, "main", False, 42, sha2), files_v2
+                )
+            }
         ),
         embedder=embedder,
         embedding_model="gemini-embedding-001",

@@ -1,6 +1,7 @@
 """FastAPI dependencies for database sessions, caller identity, and auth helpers."""
 
 from collections.abc import Generator
+from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
@@ -37,8 +38,8 @@ def get_db_session(request: Request) -> Generator[Session, None, None]:
 
 def get_caller_identity(
     request: Request,
-    db: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_settings),
+    db: Annotated[Session, Depends(get_db_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> CallerIdentity:
     """Resolve the caller's session cookie (hash lookup + expiry/idle checks)."""
     raw_token = request.cookies.get(SESSION_COOKIE_NAME)
@@ -193,3 +194,12 @@ def get_llm_client(request: Request) -> LLMClient:
 def get_conversation_tracker(request: Request) -> ConversationTurnTracker:
     """Return the process-wide in-flight conversation tracker."""
     return request.app.state.active_conversations  # type: ignore[no-any-return]
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
+DbSessionDep = Annotated[Session, Depends(get_db_session)]
+CallerIdentityDep = Annotated[CallerIdentity, Depends(get_caller_identity)]
+OAuthClientDep = Annotated[GitHubOAuthClient, Depends(get_oauth_client)]
+EmbeddingClientDep = Annotated[EmbeddingClient, Depends(get_embedding_client)]
+LLMClientDep = Annotated[LLMClient, Depends(get_llm_client)]
+ConversationTrackerDep = Annotated[ConversationTurnTracker, Depends(get_conversation_tracker)]

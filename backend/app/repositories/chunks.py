@@ -523,7 +523,7 @@ def get_linked_cpp_chunks(
     path_prefix: str | None = None,
     limit_per_seed: int = 3,
 ) -> dict[uuid.UUID, list[Chunk]]:
-    """Find linked header/implementation C++ chunks sharing qualified symbol relationships (FR-3.12)."""
+    """Find linked header/implementation C++ chunks sharing qualified symbols (FR-3.12)."""
     cpp_seeds = [chunk for chunk in seed_chunks if chunk.language == "cpp"]
     if not cpp_seeds:
         return {}
@@ -754,7 +754,7 @@ def list_published_chunks_for_file(
 
 
 def purge_orphan_staged_chunks(session: Session, *, stale_before: datetime) -> int:
-    """Delete leftover staged chunks whose jobs finished or whose leases expired before stale_before."""
+    """Delete leftover staged chunks whose jobs finished or leases expired before stale_before."""
     stale_job_ids = select(Job.id).where(
         or_(
             Job.status.in_([JobStatus.SUCCEEDED.value, JobStatus.FAILED.value]),

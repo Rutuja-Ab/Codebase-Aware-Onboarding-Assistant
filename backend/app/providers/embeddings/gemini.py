@@ -146,7 +146,9 @@ class GeminiEmbeddingClient:
                 return self._parse_vectors(response, expected_count=len(batch))
 
             if response.status_code == 429:
-                retry_after, rate_limit_reason, is_daily_quota = extract_gemini_rate_limit_info(response)
+                retry_after, rate_limit_reason, is_daily_quota = extract_gemini_rate_limit_info(
+                    response
+                )
                 if is_daily_quota:
                     logger.error(
                         "Gemini embedding daily quota exhausted (HTTP 429)%s",
@@ -183,7 +185,9 @@ class GeminiEmbeddingClient:
                 retry_after = _extract_retry_after_seconds(response)
                 last_error = TransientProviderError(
                     code=ErrorCode.EMBEDDING_UNAVAILABLE,
-                    message=f"Gemini embedding API temporary failure (HTTP {response.status_code}).",
+                    message=(
+                        f"Gemini embedding API temporary failure (HTTP {response.status_code})."
+                    ),
                     retry_after=int(retry_after) if retry_after is not None else None,
                 )
                 if transient_attempt < self._max_retries:
@@ -219,11 +223,11 @@ class GeminiEmbeddingClient:
         if retry_after is not None:
             return max(1.0, retry_after)
         if is_rate_limit:
-            # Free-tier Gemini RPM/TPM limits reset on ~60s windows, so short sub-second retries fail.
+            # Free-tier Gemini RPM/TPM limits reset on ~60s windows; short retries fail.
             base = min(65.0, 15.0 * (2**attempt))
-            return base + random.uniform(0.0, 2.0)
+            return float(base + random.uniform(0.0, 2.0))
         base = 0.5 * (2**attempt)
-        return base + random.uniform(0.0, 0.25 * base)
+        return float(base + random.uniform(0.0, 0.25 * base))
 
     def _sleep_backoff(
         self,

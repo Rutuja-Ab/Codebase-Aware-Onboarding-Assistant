@@ -69,7 +69,7 @@ GUIDE_SECTIONS: tuple[GuideSectionSpec, ...] = (
         key="glossary",
         title="Glossary",
         objective=(
-            "Define repository-specific domain terms, core data entities, and configuration concepts "
+            "Define repository-specific domain terms, core data entities, and config concepts "
             "found in code or docs."
         ),
         retrieval_query="model schema config class enum terminology definition domain concept",

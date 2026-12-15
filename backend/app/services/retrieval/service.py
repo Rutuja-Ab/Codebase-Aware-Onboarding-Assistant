@@ -81,7 +81,9 @@ def retrieve_context(
         source_weights=weights,
     )
 
-    cpp_seeds = [entry.chunk for entry in fused[:_CPP_LINK_SEED_LIMIT] if entry.chunk.language == "cpp"]
+    cpp_seeds = [
+        entry.chunk for entry in fused[:_CPP_LINK_SEED_LIMIT] if entry.chunk.language == "cpp"
+    ]
     if cpp_seeds:
         linked_map = get_linked_cpp_chunks(
             session,

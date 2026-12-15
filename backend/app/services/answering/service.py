@@ -1,4 +1,4 @@
-"""Grounded Q&A orchestration service: retrieve -> prompt -> stream/generate -> validate citations."""
+"""Grounded Q&A service: retrieve -> prompt -> stream/generate -> validate citations."""
 
 import time
 from collections.abc import Callable, Sequence

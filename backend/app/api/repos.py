@@ -1,19 +1,16 @@
 """Repository and sample endpoints under /api/v1 (API §4.2, §4.3, §7.1-7.3, §7.8)."""
 
 import uuid
+from typing import Annotated, Literal
 
-from typing import Literal
-
-from fastapi import APIRouter, Depends, Query, Request, Response, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Query, Request, Response, status
 
 from app.api.dependencies import (
-    get_caller_identity,
-    get_db_session,
+    CallerIdentityDep,
+    DbSessionDep,
+    SettingsDep,
     get_github_client_for_caller,
-    get_settings,
 )
-from app.core.config import Settings
 from app.schemas.conversations import StarterQuestionsResponse
 from app.schemas.repos import (
     CreateRepoRequest,
@@ -25,7 +22,6 @@ from app.schemas.repos import (
     RepositorySummary,
     SampleRepoResponse,
 )
-from app.services.auth.identity import CallerIdentity
 from app.services.repos.inspector import get_repo_file_chunks, list_repo_files
 from app.services.repos.service import (
     create_user_repository,
@@ -43,7 +39,7 @@ def build_repos_router() -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["repositories"])
 
     @router.get("/sample", response_model=SampleRepoResponse)
-    def read_sample_repo(db: Session = Depends(get_db_session)) -> SampleRepoResponse:
+    def read_sample_repo(db: DbSessionDep) -> SampleRepoResponse:
         return get_sample_repo_detail(db)
 
     @router.post(
@@ -55,9 +51,9 @@ def build_repos_router() -> APIRouter:
         payload: CreateRepoRequest,
         request: Request,
         response: Response,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
     ) -> CreateRepoResponse:
         github = get_github_client_for_caller(request, caller=caller, db=db, settings=settings)
         try:
@@ -79,26 +75,26 @@ def build_repos_router() -> APIRouter:
 
     @router.get("/repos", response_model=RepoListResponse)
     def list_repos(
-        limit: int = Query(default=20, ge=1, le=100),
-        cursor: str | None = Query(default=None),
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query()] = None,
     ) -> RepoListResponse:
         return list_user_repositories(db, caller=caller, limit=limit, cursor=cursor)
 
     @router.get("/repos/{repo_id}", response_model=RepositorySummary)
     def read_repo_detail(
         repo_id: uuid.UUID,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> RepositorySummary:
         return get_repo_detail(db, caller=caller, repo_id=repo_id)
 
     @router.delete("/repos/{repo_id}", status_code=status.HTTP_204_NO_CONTENT)
     def remove_repo(
         repo_id: uuid.UUID,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> Response:
         delete_user_repository(db, caller=caller, repo_id=repo_id)
         db.commit()
@@ -112,9 +108,9 @@ def build_repos_router() -> APIRouter:
     def reindex_repo(
         repo_id: uuid.UUID,
         response: Response,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
     ) -> JobResponse:
         queued = trigger_reindex(
             db,
@@ -129,8 +125,8 @@ def build_repos_router() -> APIRouter:
     @router.get("/repos/{repo_id}/starter-questions", response_model=StarterQuestionsResponse)
     def read_starter_questions(
         repo_id: uuid.UUID,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> StarterQuestionsResponse:
         return StarterQuestionsResponse(
             items=build_starter_questions(db, repo_id=repo_id, caller=caller)
@@ -139,13 +135,16 @@ def build_repos_router() -> APIRouter:
     @router.get("/repos/{repo_id}/files", response_model=RepoFilesResponse)
     def read_repo_files(
         repo_id: uuid.UUID,
-        path_prefix: str | None = Query(default=None, max_length=500),
-        language: str | None = Query(default=None, max_length=50),
-        method: Literal["ast", "fallback", "heading", "mixed"] | None = Query(default=None),
-        limit: int = Query(default=50, ge=1, le=100),
-        cursor: str | None = Query(default=None),
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        path_prefix: Annotated[str | None, Query(max_length=500)] = None,
+        language: Annotated[str | None, Query(max_length=50)] = None,
+        method: Annotated[
+            Literal["ast", "fallback", "heading", "mixed"] | None,
+            Query(),
+        ] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+        cursor: Annotated[str | None, Query()] = None,
     ) -> RepoFilesResponse:
         return list_repo_files(
             db,
@@ -161,9 +160,9 @@ def build_repos_router() -> APIRouter:
     @router.get("/repos/{repo_id}/files/chunks", response_model=FileChunksResponse)
     def read_repo_file_chunks(
         repo_id: uuid.UUID,
-        path: str = Query(..., min_length=1, max_length=500),
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        path: Annotated[str, Query(min_length=1, max_length=500)],
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> FileChunksResponse:
         return get_repo_file_chunks(
             db,

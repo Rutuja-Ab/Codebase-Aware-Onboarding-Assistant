@@ -1,10 +1,10 @@
 """End-to-end indexing pipeline: fetch -> chunk -> embed (reuse by hash) -> publish."""
 
 import logging
+import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import cast
 
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -226,7 +226,7 @@ def index_repository(
             else {}
         )
 
-        reused_updates: list[tuple] = []
+        reused_updates: list[tuple[uuid.UUID, list[float]]] = []
         pending_chunks: list[Chunk] = []
         for chunk in staged_box:
             cached = reusable.get(bytes(chunk.content_hash))
@@ -351,7 +351,7 @@ def index_repository(
     chunks_total = repo.chunks_published if noop_state["unchanged"] else len(staged_box)
     return IndexRunResult(
         job_id=str(finished_job.id),
-        status=cast(str, finished_job.status),
+        status=finished_job.status,
         indexed_sha=fetched_meta.head_sha if fetched_meta else None,
         files_indexed=files_indexed,
         chunks_total=chunks_total,

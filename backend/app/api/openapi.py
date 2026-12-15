@@ -5,25 +5,28 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_BACKEND_ROOT = Path(__file__).resolve().parents[2]
-if str(_BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(_BACKEND_ROOT))
-
 from fastapi import FastAPI
 from pydantic.json_schema import models_json_schema
 
-from app.api.auth import build_auth_router
-from app.api.conversations import build_conversations_router
-from app.api.guides import build_guides_router
-from app.api.health import build_health_router
-from app.api.jobs import build_jobs_router
-from app.api.repos import build_repos_router
-from app.api.usage import build_usage_router
-from app.schemas.errors import ErrorBody, ErrorEnvelope
+
+def _ensure_backend_on_path() -> None:
+    backend_root = Path(__file__).resolve().parents[2]
+    if str(backend_root) not in sys.path:
+        sys.path.insert(0, str(backend_root))
 
 
 def build_openapi_schema() -> dict[str, Any]:
     """Build the FastAPI OpenAPI schema without connecting to Postgres."""
+    _ensure_backend_on_path()
+    from app.api.auth import build_auth_router
+    from app.api.conversations import build_conversations_router
+    from app.api.guides import build_guides_router
+    from app.api.health import build_health_router
+    from app.api.jobs import build_jobs_router
+    from app.api.repos import build_repos_router
+    from app.api.usage import build_usage_router
+    from app.schemas.errors import ErrorBody, ErrorEnvelope
+
     app = FastAPI(
         title="Codebase-Aware Onboarding Assistant",
         version="0.1.0",

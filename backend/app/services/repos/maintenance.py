@@ -203,7 +203,7 @@ def run_retention_cleanup(
     job_retention_days: int = 30,
     staged_grace_hours: int = 1,
 ) -> CleanupResult:
-    """Purge expired sessions/anon threads, old usage counters, orphan staged chunks, and old jobs."""
+    """Purge expired sessions/anon threads, usage counters, orphan staged chunks, and old jobs."""
     current_now = now.astimezone(UTC) if now is not None else datetime.now(UTC)
 
     expired_sessions = purge_expired_sessions(session, now=current_now)

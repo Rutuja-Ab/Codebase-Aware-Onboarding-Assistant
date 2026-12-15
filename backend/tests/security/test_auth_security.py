@@ -189,7 +189,11 @@ def test_open_redirect_attempts_fall_back_to_safe_default() -> None:
     github_id = 901_000_000 + (uuid4().int % 1_000_000)
     client, db_url = _build_auth_test_client(github_id=github_id)
     try:
-        for malicious in ("https://evil.example/steal", "//evil.example/steal", "javascript:alert(1)"):
+        for malicious in (
+            "https://evil.example/steal",
+            "//evil.example/steal",
+            "javascript:alert(1)",
+        ):
             login_resp = client.get(
                 f"/api/v1/auth/github/login?return_to={malicious}",
                 follow_redirects=False,
@@ -222,7 +226,7 @@ def test_csrf_rejection_and_body_size_limit_enforced() -> None:
         assert bad_origin.status_code == 403
         assert bad_origin.json()["error"]["code"] == "csrf_failed"
 
-        # Valid CSRF headers with non-prod loopback alias (127.0.0.1:8000 for localhost:8000) -> passes CSRF.
+        # Valid CSRF with non-prod loopback alias (127.0.0.1:8000 for localhost:8000) passes CSRF.
         loopback_ok = client.post(
             "/api/v1/auth/logout",
             headers={"X-Requested-By": "web-app", "Origin": "http://127.0.0.1:8000"},

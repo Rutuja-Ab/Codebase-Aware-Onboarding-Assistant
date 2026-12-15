@@ -139,7 +139,7 @@ def test_naive_cpp_chunk_scores_fairly_on_signature_and_line_span() -> None:
             ),
         ),
     )
-    # Naive chunk has no symbol metadata and splits across lines 95-110 (partial overlap, not intact).
+    # Naive chunk lacks symbol metadata and splits lines 95-110 (partial overlap, not intact).
     naive_partial = _assembled_chunk(
         file_path="include/tsl/ordered_hash.h",
         qualified_symbol_name=None,

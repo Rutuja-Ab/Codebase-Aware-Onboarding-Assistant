@@ -217,4 +217,4 @@ def hash_client_ip(*, client_ip: str, salt: str) -> str:
     """Return salted SHA-256 hex digest of client_ip (raw IP is never stored, DATABASE §10)."""
     if not salt or not salt.strip():
         raise ValueError("IP_HASH_SALT must not be empty")
-    return hashlib.sha256(f"{salt}:{client_ip}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{salt}:{client_ip}".encode()).hexdigest()

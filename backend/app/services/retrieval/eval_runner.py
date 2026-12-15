@@ -78,7 +78,7 @@ class _CachingQueryEmbedder:
 
     @property
     def model_name(self) -> str:
-        return self._inner.model_name
+        return str(getattr(self._inner, "model_name", None) or "unknown")
 
     def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
         return self._inner.embed_texts(texts)
@@ -400,19 +400,30 @@ def _format_markdown_report(report: EvalComparisonReport) -> str:
             [
                 "## Context Budget Sweep",
                 "",
-                "| Budget (tokens) | AST span overlap | Naive span overlap | AST intact (1 chunk) | Naive intact (1 chunk) | AST mean line cov | Naive mean line cov |",
+                "| Budget (tokens) | AST span overlap | Naive span overlap | "
+                "AST intact (1 chunk) | Naive intact (1 chunk) | AST mean line cov | "
+                "Naive mean line cov |",
                 "|---|---|---|---|---|---|---|",
             ]
         )
         for pt in report.budget_sweep:
             a = pt.ast_summary
             n = pt.naive_summary
+            a_overlap = _fmt_count_pct(
+                a.span_overlap_hits, a.total_questions, a.span_overlap_hit_rate
+            )
+            n_overlap = _fmt_count_pct(
+                n.span_overlap_hits, n.total_questions, n.span_overlap_hit_rate
+            )
+            a_intact = _fmt_count_pct(
+                a.span_intact_hits, a.total_questions, a.span_intact_hit_rate
+            )
+            n_intact = _fmt_count_pct(
+                n.span_intact_hits, n.total_questions, n.span_intact_hit_rate
+            )
             lines.append(
-                f"| {pt.context_token_budget} | "
-                f"{_fmt_count_pct(a.span_overlap_hits, a.total_questions, a.span_overlap_hit_rate)} | "
-                f"{_fmt_count_pct(n.span_overlap_hits, n.total_questions, n.span_overlap_hit_rate)} | "
-                f"{_fmt_count_pct(a.span_intact_hits, a.total_questions, a.span_intact_hit_rate)} | "
-                f"{_fmt_count_pct(n.span_intact_hits, n.total_questions, n.span_intact_hit_rate)} | "
+                f"| {pt.context_token_budget} | {a_overlap} | {n_overlap} | "
+                f"{a_intact} | {n_intact} | "
                 f"{a.mean_span_coverage:.1%} | {n.mean_span_coverage:.1%} |"
             )
         lines.append("")

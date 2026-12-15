@@ -122,7 +122,10 @@ def test_inspector_files_and_chunks_filters_pagination_auth_and_safe_fields() ->
                 metadata=RepoMetadata("pallets", slug, "main", False, 64, sha),
                 files={
                     "docs/readme.md": b"# Demo\nArchitecture notes.\n",
-                    "src/app.py": b"def greet(name):\n    return f'hi {name}'\n\ndef bye():\n    return 'bye'\n",
+                    "src/app.py": (
+                        b"def greet(name):\n    return f'hi {name}'\n\n"
+                        b"def bye():\n    return 'bye'\n"
+                    ),
                     "src/broken.py": b"def syntax_error(:\n    pass\n",
                     "include/widget.hpp": (
                         b"namespace ui {\n"
@@ -182,7 +185,7 @@ def test_inspector_files_and_chunks_filters_pagination_auth_and_safe_fields() ->
         )
         assert res is not None and res.status == JobStatus.SUCCEEDED.value
 
-        # Add mixed fallback chunk on include/widget.hpp, plus an excluded commit record & staged file.
+        # Add mixed fallback chunk on widget.hpp, plus an excluded commit & staged file.
         with SessionFactory() as db:
             _insert_extra_chunk(
                 db,
@@ -271,11 +274,17 @@ def test_inspector_files_and_chunks_filters_pagination_auth_and_safe_fields() ->
             )
             db.commit()
 
-        # 1. Auth gates: non-owner and anonymous get 404 on owned repo; anonymous gets 200 on sample repo.
+        # 1. Auth gates: non-owner/anon get 404 on owned repo; anon gets 200 on sample repo.
         assert client_b.get(f"/api/v1/repos/{repo_id}/files").status_code == 404
-        assert client_b.get(f"/api/v1/repos/{repo_id}/files/chunks?path=src/app.py").status_code == 404
+        assert (
+            client_b.get(f"/api/v1/repos/{repo_id}/files/chunks?path=src/app.py").status_code
+            == 404
+        )
         assert anon_client.get(f"/api/v1/repos/{repo_id}/files").status_code == 404
-        assert anon_client.get(f"/api/v1/repos/{repo_id}/files/chunks?path=src/app.py").status_code == 404
+        assert (
+            anon_client.get(f"/api/v1/repos/{repo_id}/files/chunks?path=src/app.py").status_code
+            == 404
+        )
 
         anon_sample_files = anon_client.get(f"/api/v1/repos/{sample_repo_id}/files")
         assert anon_sample_files.status_code == 200
@@ -301,7 +310,7 @@ def test_inspector_files_and_chunks_filters_pagination_auth_and_safe_fields() ->
         assert by_path["src/app.py"]["chunking_method"] == "ast"
         assert by_path["src/broken.py"]["chunking_method"] == "fallback"
         assert by_path["include/widget.hpp"]["chunking_method"] == "mixed"
-        # Repo-wide summary: 1 pure AST file (src/app.py), 2 fallback/mixed files (src/broken.py, include/widget.hpp).
+        # Summary: 1 AST file (src/app.py), 2 fallback/mixed (broken.py, widget.hpp).
         assert payload["summary"] == {"ast_files": 1, "fallback_files": 2}
 
         # 3. Cursor pagination

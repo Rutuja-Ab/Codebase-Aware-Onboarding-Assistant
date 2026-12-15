@@ -50,7 +50,11 @@ def extract_gemini_rate_limit_info(
                             quota_ids.append(qid.strip())
 
     raw_msg = error.get("message")
-    msg_summary = " ".join(raw_msg.split())[:200] if isinstance(raw_msg, str) and raw_msg.strip() else None
+    msg_summary = (
+        " ".join(raw_msg.split())[:200]
+        if isinstance(raw_msg, str) and raw_msg.strip()
+        else None
+    )
     is_daily_quota = any("perday" in qid.lower() for qid in quota_ids) or (
         msg_summary is not None and "per day" in msg_summary.lower()
     )

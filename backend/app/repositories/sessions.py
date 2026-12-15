@@ -2,8 +2,10 @@
 
 import uuid
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import delete, select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from app.models.session import Session as SessionModel
@@ -58,7 +60,8 @@ def delete_session_by_token_hash(session: Session, *, token_hash: bytes) -> bool
         delete(SessionModel).where(SessionModel.token_hash == token_hash)
     )
     session.flush()
-    return bool(result.rowcount)
+    # SQLAlchemy DML execute() returns CursorResult; cast preserves strict mypy typing.
+    return bool(cast(CursorResult[Any], result).rowcount)
 
 
 def purge_expired_sessions(session: Session, *, now: datetime) -> int:
@@ -67,4 +70,4 @@ def purge_expired_sessions(session: Session, *, now: datetime) -> int:
         delete(SessionModel).where(SessionModel.expires_at <= now)
     )
     session.flush()
-    return int(result.rowcount or 0)
+    return int(cast(CursorResult[Any], result).rowcount or 0)

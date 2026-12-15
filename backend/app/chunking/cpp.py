@@ -53,7 +53,7 @@ def _strip_template_args(symbol: str) -> str:
         if ch == "<":
             prefix = "".join(out[-8:])
             if prefix.endswith("operator"):
-                # Keep comparison and shift operator names intact (operator<, operator<<, operator<=>).
+                # Keep comparison and shift operators intact (operator<, operator<<, operator<=>).
                 while idx < length and symbol[idx] in "<>=":
                     out.append(symbol[idx])
                     idx += 1
@@ -571,7 +571,10 @@ def _emit_aggregate(
                 inside_aggregate=True,
                 known_namespaces=known_namespaces,
             )
-        elif member_inner.type in _AGGREGATE_SPECIFIERS and member_inner.child_by_field_name("body"):
+        elif (
+            member_inner.type in _AGGREGATE_SPECIFIERS
+            and member_inner.child_by_field_name("body")
+        ):
             _flush_fields()
             _emit_aggregate(
                 chunks,
@@ -599,7 +602,10 @@ def _emit_aggregate(
                 max_tokens=max_tokens,
                 scope_stack=inner_scope,
             )
-        elif member_inner.type in {"declaration", "field_declaration"} and not member_outer.has_error:
+        elif (
+            member_inner.type in {"declaration", "field_declaration"}
+            and not member_outer.has_error
+        ):
             func_decl = _find_function_declarator(member_inner)
             if func_decl is not None:
                 _flush_fields()

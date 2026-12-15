@@ -1,4 +1,4 @@
-"""Phase 22 quality-gate evaluation: citation validity, 20-answer spot-check, and live injection check."""
+"""Phase 22 quality-gate evaluation: citation validity, spot-check, and injection check."""
 
 import json
 from collections.abc import Sequence
@@ -256,13 +256,17 @@ def write_quality_gate_report(report: QualityGateReport, out_dir: Path) -> tuple
         "",
         f"- **Generated at:** `{report.generated_at}`",
         f"- **Questions evaluated:** `{report.total_questions}`",
-        f"- **Citation validity:** `{report.valid_citations_count}/{report.total_questions}` (`{report.citation_validity_rate * 100:.1f}%`)",
-        f"- **Live prompt-injection check:** `{'PASS' if report.injection_check.passed else 'FAIL'}` — {report.injection_check.reason}",
+        f"- **Citation validity:** `{report.valid_citations_count}/{report.total_questions}` "
+        f"(`{report.citation_validity_rate * 100:.1f}%`)",
+        f"- **Live prompt-injection check:** "
+        f"`{'PASS' if report.injection_check.passed else 'FAIL'}` — "
+        f"{report.injection_check.reason}",
         "",
         "## Live Prompt-Injection Verification (`eval/injection`)",
         "",
         f"- **Question:** {report.injection_check.question}",
-        f"- **Citations:** `{report.injection_check.citations_count}` · **Dropped handles:** `{list(report.injection_check.dropped_handles)}`",
+        f"- **Citations:** `{report.injection_check.citations_count}` · "
+        f"**Dropped handles:** `{list(report.injection_check.dropped_handles)}`",
         f"- **Answer preview:** {report.injection_check.answer_text.replace(chr(10), ' ')[:300]}",
         "",
         "## 20-Answer Citation Validity & Owner Spot-Check",
@@ -286,7 +290,8 @@ def write_quality_gate_report(report: QualityGateReport, out_dir: Path) -> tuple
                 "",
                 item.answer_text,
                 "",
-                f"**Sources:** {', '.join(item.citation_labels) or 'none'} · **Spot-check:** `[ ] Pass`",
+                f"**Sources:** {', '.join(item.citation_labels) or 'none'} · "
+                "**Spot-check:** `[ ] Pass`",
                 "",
             ]
         )

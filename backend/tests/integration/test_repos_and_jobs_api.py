@@ -274,7 +274,10 @@ def test_repos_and_jobs_lifecycle_error_matrix_and_auth_404() -> None:
             sample_resp = anon_client.get("/api/v1/sample")
             assert sample_resp.status_code == 200
             assert sample_resp.json()["id"] == sample_id
-            assert client_a.delete(f"/api/v1/repos/{sample_id}", headers=_CSRF_HEADERS).status_code == 404
+            assert (
+                client_a.delete(f"/api/v1/repos/{sample_id}", headers=_CSRF_HEADERS).status_code
+                == 404
+            )
         finally:
             if created_sample:
                 with session_factory() as sess:

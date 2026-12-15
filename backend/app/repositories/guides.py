@@ -1,4 +1,4 @@
-"""Identity-aware queries and completion lifecycle for onboarding_guides (DATABASE §3.11, §7, §9.2)."""
+"""Identity-aware queries and completion for onboarding_guides (DATABASE §3.11, §7, §9.2)."""
 
 import uuid
 from datetime import UTC, datetime
@@ -81,7 +81,7 @@ def get_complete_guide_for_owner(
     guide_id: uuid.UUID,
     owner_user_id: uuid.UUID,
 ) -> tuple[OnboardingGuide, Repository] | None:
-    """Fetch a complete guide only if owned by owner_user_id (generating guides return None -> 404)."""
+    """Fetch a complete guide if owned by owner_user_id (generating returns None -> 404)."""
     stmt = (
         select(OnboardingGuide, Repository)
         .join(Repository, OnboardingGuide.repo_id == Repository.id)

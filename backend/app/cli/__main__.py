@@ -64,7 +64,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument(
         "--questions",
         required=True,
-        help="Path to the JSON evaluation question set (e.g., ../eval/questions/psf_requests.json).",
+        help="Path to the JSON evaluation question set (e.g., ../eval/questions/psf.json).",
     )
     eval_cmd.add_argument(
         "--out-dir",
@@ -116,7 +116,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     cleanup_cmd = subparsers.add_parser(
         "cleanup",
-        help="Purge expired sessions, anonymous conversations, old usage counters, jobs, and orphan staged chunks.",
+        help=(
+            "Purge expired sessions, anonymous conversations, usage counters, "
+            "old jobs, and orphan staged chunks."
+        ),
     )
     cleanup_cmd.add_argument(
         "--usage-days",
@@ -128,7 +131,10 @@ def _build_parser() -> argparse.ArgumentParser:
         "--job-days",
         type=int,
         default=30,
-        help="Retention window in days for older terminal jobs (default: 30; newest per repo always kept).",
+        help=(
+            "Retention window in days for older terminal jobs "
+            "(default: 30; newest per repo always kept)."
+        ),
     )
     cleanup_cmd.add_argument(
         "--staged-grace-hours",
@@ -139,13 +145,19 @@ def _build_parser() -> argparse.ArgumentParser:
 
     quality_cmd = subparsers.add_parser(
         "eval-quality",
-        help="Evaluate answer citation validity across question sets and run the live prompt-injection check.",
+        help=(
+            "Evaluate answer citation validity across question sets "
+            "and run the live prompt-injection check."
+        ),
     )
     quality_cmd.add_argument(
         "--spec",
         action="append",
         required=True,
-        help="Question spec formatted as <path>:<limit> (e.g. ../eval/questions/pallets_itsdangerous.json:10).",
+        help=(
+            "Question spec formatted as <path>:<limit> "
+            "(e.g. ../eval/questions/pallets_itsdangerous.json:10)."
+        ),
     )
     quality_cmd.add_argument(
         "--injection-dir",
@@ -294,10 +306,22 @@ def _run_eval(args: argparse.Namespace) -> int:
                     "budget_sweep": [
                         {
                             "budget": pt.context_token_budget,
-                            "ast_span_hits": f"{pt.ast_summary.span_overlap_hits}/{pt.ast_summary.total_questions}",
-                            "naive_span_hits": f"{pt.naive_summary.span_overlap_hits}/{pt.naive_summary.total_questions}",
-                            "ast_intact_hits": f"{pt.ast_summary.span_intact_hits}/{pt.ast_summary.total_questions}",
-                            "naive_intact_hits": f"{pt.naive_summary.span_intact_hits}/{pt.naive_summary.total_questions}",
+                            "ast_span_hits": (
+                                f"{pt.ast_summary.span_overlap_hits}"
+                                f"/{pt.ast_summary.total_questions}"
+                            ),
+                            "naive_span_hits": (
+                                f"{pt.naive_summary.span_overlap_hits}"
+                                f"/{pt.naive_summary.total_questions}"
+                            ),
+                            "ast_intact_hits": (
+                                f"{pt.ast_summary.span_intact_hits}"
+                                f"/{pt.ast_summary.total_questions}"
+                            ),
+                            "naive_intact_hits": (
+                                f"{pt.naive_summary.span_intact_hits}"
+                                f"/{pt.naive_summary.total_questions}"
+                            ),
                         }
                         for pt in report.budget_sweep
                     ],

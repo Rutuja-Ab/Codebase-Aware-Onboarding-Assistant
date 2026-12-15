@@ -55,7 +55,7 @@ Values below are chosen to meet WCAG 2.2 AA. **Verify every pair with a contrast
 | `surface` | `#FFFFFF` | `#1C1B19` | Panels, inputs, code block headers, top bar |
 | `surface-subtle` | `#F3F2EE` | `#24231F` | Code background, table headers, hover rows |
 | `border` | `#DDDBD3` | `#34332E` | Dividers, panel borders |
-| `border-strong` | `#B9B6AB` | `#4D4B44` | Input borders, emphasized dividers |
+| `border-strong` | `#8A877C` | `#737067` | Input borders, emphasized dividers |
 | `text` | `#1C1B18` | `#ECEAE3` | Body and headings |
 | `text-muted` | `#5C5A52` | `#A8A59A` | Secondary text, metadata |
 | `accent` | `#0F5E59` | `#5CC4BB` | Primary actions, links, citation chips, focus ring |

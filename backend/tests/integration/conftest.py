@@ -26,7 +26,8 @@ def db_session_factory() -> sessionmaker[Session]:
     database_url = _resolve_test_database_url()
     if not database_url:
         pytest.fail(
-            "Set DATABASE_URL (in shell or .env) to run integration tests against Postgres+pgvector."
+            "Set DATABASE_URL (in shell or .env) to run integration tests "
+            "against Postgres+pgvector."
         )
 
     engine = create_engine(database_url, pool_pre_ping=True, future=True)

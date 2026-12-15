@@ -15,7 +15,9 @@ from app.services.answering.prompts import ANSWER_PROMPT_VERSION
 from app.services.retrieval.assembler import AssembledChunk, AssembledContext, RetrievalTrace
 
 
-def _fake_repo(*, status: str = RepoStatus.READY.value, sha: str | None = "a" * 40) -> SimpleNamespace:
+def _fake_repo(
+    *, status: str = RepoStatus.READY.value, sha: str | None = "a" * 40
+) -> SimpleNamespace:
     return SimpleNamespace(
         id=uuid4(),
         github_owner="psf",

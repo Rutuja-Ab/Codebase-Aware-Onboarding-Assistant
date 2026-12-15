@@ -1,22 +1,19 @@
 """Usage and quota inspection endpoint under /api/v1 (API §7.8)."""
 
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Request
 
 from app.api.dependencies import (
-    get_caller_identity,
+    CallerIdentityDep,
+    DbSessionDep,
+    SettingsDep,
     get_client_ip_hash,
-    get_db_session,
-    get_settings,
 )
-from app.core.config import Settings
 from app.schemas.usage import (
     QuotaBucketResponse,
     RepoQuotaResponse,
     UsageLimitsPayload,
     UsageResponse,
 )
-from app.services.auth.identity import CallerIdentity
 from app.services.usage.service import get_usage_summary
 
 
@@ -27,9 +24,9 @@ def build_usage_router() -> APIRouter:
     @router.get("/usage", response_model=UsageResponse)
     def read_usage(
         request: Request,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
     ) -> UsageResponse:
         client_ip_hash = get_client_ip_hash(request, settings=settings)
         summary = get_usage_summary(

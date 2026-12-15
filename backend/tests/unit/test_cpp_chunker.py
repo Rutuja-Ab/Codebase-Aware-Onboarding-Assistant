@@ -47,7 +47,7 @@ int app::auth::hash_token(const std::string& raw) {
     assert all(c.chunking_method == "ast" for c in res.chunks)
     assert all(c.language == "cpp" for c in res.chunks)
 
-    # Namespaces and templates do NOT become standalone chunks; they populate parent/qualified context.
+    # Namespaces & templates do NOT become standalone chunks; they carry parent/qualified context.
     assert not any(c.symbol_kind == "namespace" for c in res.chunks)
     by_qname = {c.qualified_symbol_name: c for c in res.chunks if c.qualified_symbol_name}
 
@@ -92,9 +92,18 @@ public:
 """
     res = chunk_cpp(file_path="include/engine.hpp", content=large_class, max_tokens=28)
     assert res.warnings == []
-    assert any(c.qualified_symbol_name == "core::Engine::start" and c.symbol_kind == "declaration" for c in res.chunks)
-    assert any(c.qualified_symbol_name == "core::Engine::stop" and c.symbol_kind == "declaration" for c in res.chunks)
-    assert any(c.qualified_symbol_name == "core::Engine::compute_score" and c.symbol_kind == "method" for c in res.chunks)
+    assert any(
+        c.qualified_symbol_name == "core::Engine::start" and c.symbol_kind == "declaration"
+        for c in res.chunks
+    )
+    assert any(
+        c.qualified_symbol_name == "core::Engine::stop" and c.symbol_kind == "declaration"
+        for c in res.chunks
+    )
+    assert any(
+        c.qualified_symbol_name == "core::Engine::compute_score" and c.symbol_kind == "method"
+        for c in res.chunks
+    )
 
 
 def test_cpp_macro_region_fallback_preserves_valid_ast_chunks_with_warning() -> None:
@@ -106,7 +115,9 @@ int valid_helper(int value) {
 }
 }
 """
-    res = chunk_file(file_path="src/mixed.cpp", content=mixed_source, strategy="ast", max_tokens=512)
+    res = chunk_file(
+        file_path="src/mixed.cpp", content=mixed_source, strategy="ast", max_tokens=512
+    )
     assert len(res.warnings) >= 1
     assert any("src/mixed.cpp" == w.path for w in res.warnings)
     assert any(c.chunking_method == "fallback" for c in res.chunks)

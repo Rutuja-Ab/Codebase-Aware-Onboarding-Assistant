@@ -14,8 +14,8 @@ from sqlalchemy import (
     LargeBinary,
     Text,
     func,
-    text as sql_text,
 )
+from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 

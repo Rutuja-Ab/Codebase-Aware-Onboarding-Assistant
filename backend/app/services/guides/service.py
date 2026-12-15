@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import ConflictError, ErrorCode, NotFoundError
+from app.models.citation import Citation
 from app.models.enums import (
     JobStage,
     JobStatus,
@@ -67,7 +68,9 @@ from app.services.usage.service import refund_daily_quota, reserve_daily_quota
 from app.worker.runner import RepositoryDeletedCancellation, run_job_stages
 
 logger = logging.getLogger(__name__)
-_INSUFFICIENT_SECTION_TEXT = "Insufficient evidence in the indexed repository context to populate this section."
+_INSUFFICIENT_SECTION_TEXT = (
+    "Insufficient evidence in the indexed repository context to populate this section."
+)
 _MAX_COMPLETE_GUIDES = 3
 _FILENAME_SAFE_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -98,7 +101,7 @@ def _to_guide_summary(guide: OnboardingGuide) -> GuideSummary:
     )
 
 
-def _to_citation_summary(citation, *, repo: Repository) -> CitationSummary:
+def _to_citation_summary(citation: Citation, *, repo: Repository) -> CitationSummary:
     return CitationSummary(
         id=citation.id,
         ordinal=citation.ordinal,

@@ -1,9 +1,8 @@
-"""Integration tests for conversations, SSE streaming Q&A, citations, feedback, and starter questions."""
+"""Integration tests for conversations, SSE streaming Q&A, citations, and feedback."""
 
 import json
 import os
 import threading
-import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlsplit
@@ -137,7 +136,7 @@ def _fixture_repo(owner: str, name: str, sha: str) -> FakeRepoFixture:
         files={
             "README.md": (
                 f"# {name}\n\nAuthentication and token helpers live in src/auth.py.\n"
-            ).encode("utf-8"),
+            ).encode(),
             "src/auth.py": (
                 b"def verify_token(token: str) -> bool:\n"
                 b'    """Check whether token starts with valid prefix."""\n'
@@ -182,7 +181,7 @@ def test_conversations_sse_citations_feedback_starter_and_isolation() -> None:
         assert created.status_code == 202
         repo_id = UUID(created.json()["repo"]["id"])
 
-        # Precondition: starter questions work once ready; posting before ready returns 409 repo_not_ready.
+        # Precondition: starter questions work once ready; before ready -> 409 repo_not_ready.
         pre_conv = client_a.post(
             f"/api/v1/repos/{repo_id}/conversations",
             headers=_CSRF_HEADERS,
@@ -229,7 +228,10 @@ def test_conversations_sse_citations_feedback_starter_and_isolation() -> None:
 
         stream_resp = client_a.post(
             f"/api/v1/conversations/{conv_id}/messages",
-            json={"content": "How does verify_token validate tokens?", "filters": {"source_types": ["code", "doc"]}},
+            json={
+                "content": "How does verify_token validate tokens?",
+                "filters": {"source_types": ["code", "doc"]},
+            },
             headers=_CSRF_HEADERS,
         )
         assert stream_resp.status_code == 200
@@ -285,7 +287,7 @@ def test_conversations_sse_citations_feedback_starter_and_isolation() -> None:
         assert cit_detail.status_code == 200
         assert "verify_token" in cit_detail.json()["snippet"]
 
-        # Feedback on user message -> 422 validation_error; upsert on assistant message -> 200 idempotent.
+        # User message feedback -> 422 validation_error; assistant upsert -> 200 idempotent.
         bad_fb = client_a.put(
             f"/api/v1/messages/{user_msg_id}/feedback",
             json={"rating": "helpful"},
@@ -440,7 +442,7 @@ def test_quota_refund_midstream_partial_and_conversation_busy() -> None:
 
         assert client.get("/api/v1/usage").json()["limits"]["question"]["used"] == 1
 
-        # B. Pre-output provider failure refunds quota (fresh thread -> no output produced -> used stays 1).
+        # B. Pre-output provider failure refunds quota (fresh thread -> used stays 1).
         conv2 = client.post(
             f"/api/v1/repos/{repo_id}/conversations", headers=_CSRF_HEADERS
         ).json()["id"]
@@ -603,7 +605,7 @@ def test_anonymous_visitor_sample_repo_only_and_ip_quota() -> None:
         # Starter questions open on sample repo.
         assert anon1.get(f"/api/v1/repos/{sample_repo_id}/starter-questions").status_code == 200
 
-        # Anonymous visitor 1 asks 1st question -> succeeds; 2nd exceeds per-IP limit (1) -> 429 quota_exceeded.
+        # Anonymous visitor 1: 1st question succeeds; 2nd exceeds IP limit -> 429 quota_exceeded.
         ask1 = anon1.post(
             f"/api/v1/conversations/{conv1_id}/messages",
             json={"content": "How does auth work?"},
@@ -621,7 +623,7 @@ def test_anonymous_visitor_sample_repo_only_and_ip_quota() -> None:
         assert ask2.json()["error"]["code"] == "quota_exceeded"
         assert "Retry-After" in ask2.headers
 
-        # Anonymous visitor 2 (different session cookie) gets 404 on visitor 1's sample conversation.
+        # Anonymous visitor 2 (different cookie) gets 404 on visitor 1's sample thread.
         assert anon2.get(f"/api/v1/conversations/{conv1_id}").status_code == 404
     finally:
         with session_factory() as sess:

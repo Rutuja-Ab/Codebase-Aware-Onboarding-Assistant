@@ -391,7 +391,7 @@ def test_retention_cleanup_purges_only_expired_rows(db_session: Session) -> None
 
     db_session.flush()
 
-    # Chunks: published on repo_a (KEEP), orphan staged on job_a_old2 (PURGE), active staged on job_b_active (KEEP).
+    # Chunks: repo_a published (KEEP), job_a_old2 orphan staged (PURGE), job_b active (KEEP).
     pub_chunk = Chunk(
         repo_id=repo_a.id,
         job_id=None,
@@ -464,10 +464,22 @@ def test_retention_cleanup_purges_only_expired_rows(db_session: Session) -> None
     assert summary.old_jobs >= 3
 
     # Verify exact rows kept vs deleted
-    assert db_session.scalar(select(SessionModel.id).where(SessionModel.id == expired_sess_id)) is None
-    assert db_session.scalar(select(Conversation.id).where(Conversation.id == expired_conv_id)) is None
-    assert db_session.scalar(select(SessionModel.id).where(SessionModel.id == active_sess_id)) is not None
-    assert db_session.scalar(select(Conversation.id).where(Conversation.id == active_conv_id)) is not None
+    assert (
+        db_session.scalar(select(SessionModel.id).where(SessionModel.id == expired_sess_id))
+        is None
+    )
+    assert (
+        db_session.scalar(select(Conversation.id).where(Conversation.id == expired_conv_id))
+        is None
+    )
+    assert (
+        db_session.scalar(select(SessionModel.id).where(SessionModel.id == active_sess_id))
+        is not None
+    )
+    assert (
+        db_session.scalar(select(Conversation.id).where(Conversation.id == active_conv_id))
+        is not None
+    )
 
     assert (
         db_session.scalar(

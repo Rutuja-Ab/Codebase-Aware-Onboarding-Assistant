@@ -30,12 +30,18 @@ def _candidate(source_type: str = "code") -> ChunkCandidate:
 
 
 def test_history_classification() -> None:
-    assert classify_query_intent("What changes were made in previous commits?") == QueryIntent.HISTORY
+    assert (
+        classify_query_intent("What changes were made in previous commits?")
+        == QueryIntent.HISTORY
+    )
     assert classify_query_intent("Why was caching changed?") == QueryIntent.HISTORY
 
 
 def test_structure_classification() -> None:
-    assert classify_query_intent("Explain the class and function structure") == QueryIntent.STRUCTURE
+    assert (
+        classify_query_intent("Explain the class and function structure")
+        == QueryIntent.STRUCTURE
+    )
     assert classify_query_intent("How does verify_session_token work?") == QueryIntent.STRUCTURE
 
 

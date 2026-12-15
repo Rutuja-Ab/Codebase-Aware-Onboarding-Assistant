@@ -35,15 +35,6 @@ from app.repositories.repositories import (
     list_repositories_for_owner,
     mark_repository_failed_if_never_ready,
 )
-from app.services.auth.identity import (
-    CallerIdentity,
-    authorize_job_owner,
-    authorize_repo_owner,
-    authorize_repo_read,
-    require_authenticated_user,
-)
-from app.services.ingestion.github_url import parse_github_repo_url
-from app.services.usage.service import check_reindex_cooldown, check_repo_limit
 from app.schemas.repos import (
     CreateRepoResponse,
     JobErrorItem,
@@ -57,10 +48,19 @@ from app.schemas.repos import (
     RepositorySummary,
     SampleRepoResponse,
 )
+from app.services.auth.identity import (
+    CallerIdentity,
+    authorize_job_owner,
+    authorize_repo_owner,
+    authorize_repo_read,
+    require_authenticated_user,
+)
+from app.services.ingestion.github_url import parse_github_repo_url
+from app.services.usage.service import check_reindex_cooldown, check_repo_limit
 
 
 def _encode_cursor(created_at: datetime, repo_id: uuid.UUID) -> str:
-    raw = f"{created_at.isoformat()}|{repo_id}".encode("utf-8")
+    raw = f"{created_at.isoformat()}|{repo_id}".encode()
     return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
 
 

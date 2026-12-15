@@ -23,7 +23,7 @@ Ask natural-language questions about public GitHub repositories and get grounded
 │   └── app/
 │       ├── main.py          # FastAPI factory, security/CSRF/throttle/request-ID middleware, SPA serving
 │       ├── api/             # HTTP routes (/healthz, /readyz, /api/v1/{auth,repos,conversations,guides,jobs,usage})
-│       ├── core/            # Config, domain errors, Fernet token crypto, CSRF, rate limits, JSON logging
+│       ├── core/            # Config, domain errors, AES-256-GCM token crypto, CSRF, rate limits, JSON logging
 │       ├── db/              # SQLAlchemy engine/session, readiness checks, Alembic migrations
 │       ├── models/          # ORM models (User, Session, GitHubCredential, Repository, Job, Chunk, Conversation, Message, Citation, Guide, UsageCounter)
 │       ├── schemas/         # Pydantic request/response schemas (source for OpenAPI -> frontend schema.ts)

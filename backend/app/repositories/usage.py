@@ -1,9 +1,11 @@
 """Atomic PostgreSQL repository queries for daily usage_counters (DATABASE §3.12, §9.4)."""
 
 from datetime import date
+from typing import Any, cast
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from app.models.enums import UsageLimitType, UsageSubjectType
@@ -86,4 +88,5 @@ def purge_old_usage_counters(session: Session, *, before_day: date) -> int:
     """Delete usage_counters strictly older than before_day (DATABASE §10 retention)."""
     result = session.execute(delete(UsageCounter).where(UsageCounter.day < before_day))
     session.flush()
-    return int(result.rowcount or 0)
+    # SQLAlchemy DML execute() returns CursorResult; cast preserves strict mypy typing.
+    return int(cast(CursorResult[Any], result).rowcount or 0)

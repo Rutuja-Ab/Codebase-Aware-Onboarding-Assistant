@@ -6,7 +6,7 @@ import json
 import threading
 import time
 import uuid
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
@@ -17,7 +17,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import Settings
 from app.core.errors import ConflictError, ErrorCode, NotFoundError, ValidationDomainError
 from app.models.citation import Citation
-from app.models.conversation import Conversation
 from app.models.enums import (
     MessageRole,
     MessageStatus,
@@ -59,7 +58,12 @@ from app.schemas.conversations import (
     MessageSummary,
     PutFeedbackRequest,
 )
-from app.schemas.usage import QuotaBucketResponse, RepoQuotaResponse, UsageLimitsPayload, UsageResponse
+from app.schemas.usage import (
+    QuotaBucketResponse,
+    RepoQuotaResponse,
+    UsageLimitsPayload,
+    UsageResponse,
+)
 from app.services.answering.citations import (
     ValidatedAnswer,
     build_citation_label,
@@ -139,7 +143,7 @@ def _truncate_preview(text: str | None) -> str | None:
 
 
 def _encode_cursor(created_at: datetime, conv_id: uuid.UUID) -> str:
-    raw = f"{created_at.isoformat()}|{conv_id}".encode("utf-8")
+    raw = f"{created_at.isoformat()}|{conv_id}".encode()
     return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
 
 
@@ -185,7 +189,12 @@ def _format_sse_event(event_name: str, payload: dict[str, Any]) -> str:
     return f"event: {event_name}\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
 
 
-def _build_usage_payload(session: Session, *, prepared: PreparedQuestionStream, settings: Settings) -> dict[str, Any]:
+def _build_usage_payload(
+    session: Session,
+    *,
+    prepared: PreparedQuestionStream,
+    settings: Settings,
+) -> dict[str, Any]:
     summary = get_usage_summary(
         session,
         user_id=prepared.caller_user_id,

@@ -164,7 +164,8 @@ class HttpGitHubClient:
             )
 
         default_branch = str(repo_data.get("default_branch") or "")
-        size_kb = int(repo_data.get("size") or 0)
+        raw_size = repo_data.get("size")
+        size_kb = raw_size if isinstance(raw_size, int) and not isinstance(raw_size, bool) else 0
         if not default_branch:
             raise PermanentProviderError(
                 code=ErrorCode.GITHUB_UNAVAILABLE,
@@ -180,10 +181,14 @@ class HttpGitHubClient:
                 message="GitHub metadata returned an invalid commit SHA.",
             )
 
+        raw_owner = repo_data.get("owner")
+        owner_login = (
+            str(raw_owner.get("login", owner))
+            if isinstance(raw_owner, dict)
+            else owner
+        )
         return RepoMetadata(
-            owner=str(repo_data.get("owner", {}).get("login", owner))
-            if isinstance(repo_data.get("owner"), dict)
-            else owner,
+            owner=owner_login,
             name=str(repo_data.get("name") or name),
             default_branch=default_branch,
             is_private=False,

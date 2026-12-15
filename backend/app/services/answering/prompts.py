@@ -1,4 +1,4 @@
-"""Versioned prompt loading and delimited context-block assembly (FR-5.8, ARCHITECTURE §11.3-11.4)."""
+"""Versioned prompt loading and delimited context assembly (FR-5.8, ARCHITECTURE §11.3-11.4)."""
 
 from pathlib import Path
 

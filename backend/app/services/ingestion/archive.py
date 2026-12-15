@@ -61,7 +61,11 @@ def _validate_link_member(
         )
 
     posix_link = PurePosixPath(raw_link)
-    if posix_link.is_absolute() or raw_link.startswith("/") or any(":" in p for p in posix_link.parts):
+    if (
+        posix_link.is_absolute()
+        or raw_link.startswith("/")
+        or any(":" in p for p in posix_link.parts)
+    ):
         raise ValidationDomainError(
             code=ErrorCode.VALIDATION_ERROR,
             message="Archive contains a link pointing outside extraction directory.",

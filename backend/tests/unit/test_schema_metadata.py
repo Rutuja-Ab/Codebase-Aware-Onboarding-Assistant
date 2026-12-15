@@ -7,8 +7,8 @@ from pathlib import Path
 
 from sqlalchemy import inspect
 
-from app.db.base import Base
 import app.models  # noqa: F401
+from app.db.base import Base
 
 
 def test_lean_phase2_tables_registered() -> None:

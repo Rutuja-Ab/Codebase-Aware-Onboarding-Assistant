@@ -52,7 +52,7 @@ flowchart LR
 | Frontend server state | TanStack Query | Caching, retries, polling for job status. |
 | Routing | React Router | Maps directly to screens S1–S10. |
 | Markdown rendering | A Markdown renderer plus an HTML sanitizer | Required for safe rendering of answers and guides (§4.4). |
-| HTTP client (backend) | One async HTTP client library | For GitHub and provider calls where no official SDK is used. |
+| HTTP client (backend) | One HTTP client library (`httpx` sync `Client`) | For GitHub and provider calls where no official SDK is used. |
 | Packaging | `pyproject`-based, one lockfile per language | Reproducible builds. |
 | Quality tools | Ruff (lint/format), mypy or pyright, pytest; ESLint, Vitest | Standard, low-config. |
 | Containers | Docker + one `docker-compose` file | D8. |

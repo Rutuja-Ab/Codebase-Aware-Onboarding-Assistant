@@ -1,31 +1,28 @@
 """Authentication and current-user endpoints under /api/v1 (API §6)."""
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
     OAUTH_STATE_COOKIE_NAME,
     SESSION_COOKIE_NAME,
+    CallerIdentityDep,
+    DbSessionDep,
+    OAuthClientDep,
+    SettingsDep,
     cookie_secure_flag,
-    get_caller_identity,
-    get_db_session,
-    get_oauth_client,
     get_session_secret,
-    get_settings,
     get_token_encryptor,
 )
-from app.core.config import Settings
 from app.core.security import (
     OAuthStateError,
     sign_oauth_state,
     verify_oauth_state_cookie,
 )
 from app.providers.errors import ProviderError
-from app.providers.github.oauth import GitHubOAuthClient
 from app.repositories.users import get_user_by_id, upsert_user
 from app.schemas.auth import MeResponse, UserSummary
-from app.services.auth.identity import CallerIdentity, require_session
+from app.services.auth.identity import require_session
 from app.services.auth.sessions import (
     create_signed_in_session,
     revoke_session,
@@ -47,9 +44,9 @@ def build_auth_router() -> APIRouter:
 
     @router.get("/auth/github/login")
     def github_login(
+        settings: SettingsDep,
+        oauth_client: OAuthClientDep,
         return_to: str | None = None,
-        settings: Settings = Depends(get_settings),
-        oauth_client: GitHubOAuthClient = Depends(get_oauth_client),
     ) -> RedirectResponse:
         secret = get_session_secret(settings)
         state_value, signed_cookie = sign_oauth_state(
@@ -73,12 +70,12 @@ def build_auth_router() -> APIRouter:
     @router.get("/auth/github/callback")
     def github_callback(
         request: Request,
+        db: DbSessionDep,
+        settings: SettingsDep,
+        oauth_client: OAuthClientDep,
         code: str | None = None,
         state: str | None = None,
         error: str | None = None,
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
-        oauth_client: GitHubOAuthClient = Depends(get_oauth_client),
     ) -> RedirectResponse:
         secure = cookie_secure_flag(settings)
         secret = get_session_secret(settings)
@@ -139,9 +136,9 @@ def build_auth_router() -> APIRouter:
     @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
     def logout(
         request: Request,
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
-        settings: Settings = Depends(get_settings),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
+        settings: SettingsDep,
     ) -> Response:
         require_session(caller)
         revoke_session(db, raw_token=request.cookies.get(SESSION_COOKIE_NAME))
@@ -157,8 +154,8 @@ def build_auth_router() -> APIRouter:
 
     @router.get("/me", response_model=MeResponse)
     def read_current_user(
-        caller: CallerIdentity = Depends(get_caller_identity),
-        db: Session = Depends(get_db_session),
+        caller: CallerIdentityDep,
+        db: DbSessionDep,
     ) -> MeResponse:
         if caller.user_id is None:
             return MeResponse(user=None)

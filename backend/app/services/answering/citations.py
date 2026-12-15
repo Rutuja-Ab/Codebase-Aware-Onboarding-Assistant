@@ -104,7 +104,7 @@ def build_provisional_citations(
     """Build provisional Citation summary dicts for retrieved chunks before token generation."""
     items: list[dict[str, object]] = []
     for entry in assembled_context.items:
-        chunk = getattr(entry, "chunk", entry)
+        chunk = entry.chunk
         symbol_name = chunk.qualified_symbol_name or chunk.symbol_name
         commit_sha = getattr(chunk, "commit_sha", None)
         issue_number = getattr(chunk, "issue_number", None)
@@ -157,8 +157,7 @@ def validate_citations(
     chunks_by_handle = {}
     for item in assembled_context.items:
         handle = item.handle
-        chunk = getattr(item, "chunk", item)
-        chunks_by_handle[handle] = chunk
+        chunks_by_handle[handle] = item.chunk
 
     found_handles = [
         int(match)

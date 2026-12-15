@@ -1,4 +1,4 @@
-"""Integration tests for FastAPI same-origin SPA serving, CSP separation, and OpenAPI schema sync."""
+"""Integration tests for FastAPI same-origin SPA serving, CSP, and OpenAPI schema sync."""
 
 import os
 from pathlib import Path
@@ -26,7 +26,9 @@ def test_spa_static_serving_fallback_csp_and_api_404_isolation(tmp_path: Path) -
     dist_dir = tmp_path / "dist"
     assets_dir = dist_dir / "assets"
     assets_dir.mkdir(parents=True)
-    (dist_dir / "index.html").write_text("<!doctype html><html><body>SPA</body></html>", encoding="utf-8")
+    (dist_dir / "index.html").write_text(
+        "<!doctype html><html><body>SPA</body></html>", encoding="utf-8"
+    )
     (assets_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
 
     settings = load_settings(
@@ -60,7 +62,10 @@ def test_spa_static_serving_fallback_csp_and_api_404_isolation(tmp_path: Path) -
     missing_api = client.get("/api/v1/does-not-exist")
     assert missing_api.status_code == 404
     assert missing_api.json()["error"]["code"] == "not_found"
-    assert missing_api.headers["Content-Security-Policy"] == "default-src 'none'; frame-ancestors 'none'"
+    assert (
+        missing_api.headers["Content-Security-Policy"]
+        == "default-src 'none'; frame-ancestors 'none'"
+    )
 
     traversal = client.get("/../pyproject.toml")
     assert "[project]" not in traversal.text

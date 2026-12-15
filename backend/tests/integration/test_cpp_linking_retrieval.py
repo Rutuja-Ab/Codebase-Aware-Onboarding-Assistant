@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.chunk import Chunk
-from app.models.enums import ChunkState, ChunkingStrategy, JobStatus
+from app.models.enums import ChunkingStrategy, ChunkState, JobStatus
 from app.models.job import Job
 from app.models.repository import Repository
 from app.providers.embeddings.fake import FakeEmbeddingClient
@@ -89,7 +89,9 @@ def test_cpp_indexing_and_header_impl_linking_in_retrieval(db_session: Session) 
             )
         ).all()
     )
-    assert any(c.file_path == "include/verifier.hpp" and c.chunking_method == "ast" for c in published)
+    assert any(
+        c.file_path == "include/verifier.hpp" and c.chunking_method == "ast" for c in published
+    )
     assert any(
         c.file_path == "src/verifier.cpp"
         and c.qualified_symbol_name == "auth::Verifier::verify_signature"
@@ -100,7 +102,7 @@ def test_cpp_indexing_and_header_impl_linking_in_retrieval(db_session: Session) 
         for c in published
     )
 
-    # Free function linking: querying hash_token retrieves both .cpp definition and .hpp declaration.
+    # Free function linking: querying hash_token fetches both .cpp definition & .hpp declaration.
     free_ctx = retrieve_context(
         db_session,
         repo_id=repo.id,
