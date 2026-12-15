@@ -1,137 +1,112 @@
-# CodeTrace — Codebase-Aware Onboarding Assistant
+# CodeTrace
 
-Ask natural-language questions about public GitHub repositories and get grounded, streaming answers backed by AST-aware code chunks (Python & C++), hybrid retrieval, verified source citations, onboarding guides, and a Chunk Inspector UI.
+Ask how any public codebase works, and get streamed answers that cite their sources. CodeTrace indexes a public GitHub repository, splits Python and C++ code into logical units (functions, classes, methods, structs) with `tree-sitter` instead of arbitrary character windows, and answers questions with server-validated citations you can open and inspect.
 
-> **Status:** MVP feature implementation (Phases 1–21 & 23), **CodeTrace v1.2** React/TypeScript UI, Python & C++ AST-vs-naive evaluations (`pallets/itsdangerous` & `Tessil/ordered-map`), worker polling & stale-job recovery, and multi-stage Docker packaging are complete and verified. Live `eval-quality` (requiring >20 LLM calls vs. Free Tier's `20/day` limit on `gemini-3.8-flash`) and Phase 24 live hosting/backups/restore drill remain pending quota/billing and owner deployment.
+[Architecture](#architecture) · [Evaluation](#evaluation) · [Quick Start](#quick-start) · [Known Limitations](#known-limitations)
+
+> **Project status:** Built and verified locally (multi-stage Docker stack running `/healthz`, `/readyz`, and seeded `/sample`). Not yet publicly deployed, and a 60–90s recorded walkthrough + live 20-answer spot-check (`eval-quality`) remain on the [Roadmap](#roadmap).
 
 ---
 
-## Architecture Overview
+## Results at a Glance
 
-- **Backend:** Python 3.12+ + FastAPI monolith (`api -> services -> repositories`, `providers` behind interfaces, pure `chunking/` module, versioned plain-text `prompts/`).
-- **Frontend:** React 18 + TypeScript + Vite SPA (`CodeTrace v1.2` design system in [docs/DESIGN.md](docs/DESIGN.md), dark/light themes, tokenized code blocks, split source drawer, SSE streaming Q&A, onboarding guides, Chunk Inspector, and settings).
-- **Database:** PostgreSQL 16+ with `pgvector` and `pg_trgm` — one transactional database for users/sessions/OAuth tokens, repositories, background jobs, published/staged chunks (`768`-dim embeddings + FTS + trigram indexes), conversations, citations, guides, and quota/usage counters.
-- **Worker:** Separate background worker process (`python -m app.worker`) polling queued indexing/re-index jobs with lease renewal and stale-running job recovery on startup.
-- **Providers (D5):** Google Gemini API (`gemini-embedding-001` at `EMBEDDING_DIM=768`, `gemini-3.8-flash` via `LLM_MODEL`) behind `EmbeddingClient` and `LLMClient` interfaces, paired with deterministic offline fakes (`FakeEmbeddingClient`, `FakeLLMClient`, `FakeGitHubClient`, `FakeGitHubOAuthClient`).
+Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports) (`gemini-embedding-001` at `768` dims, `CHUNK_MAX_TOKENS=512`, `top_k=20` per channel, `rrf_k=60`).
 
-### Folder Map
+| Measure | Result |
+|---|---|
+| Retrieval line-span overlap, AST vs. naive (`pallets/itsdangerous`, Python, `672971d`) | `15/15 (100.0%)` vs. `15/15 (100.0%)` at `6,000` tokens (`100.0%` vs. `81.3%` line cov); **`14/15 (93.3%)` vs. `10/15 (66.7%)`** at `1,000` tokens |
+| Retrieval line-span overlap, AST vs. naive (`Tessil/ordered-map`, C++, `88b7a58`) | **`15/15 (100.0%)` vs. `11/15 (73.3%)`** at `6,000` tokens; **`15/15 (100.0%)` vs. `2/15 (13.3%)`** at `1,000` tokens |
+| Answer spot-check (`H7`) & live prompt-injection (`I1`) | Offline citation & injection tests pass; live `eval-quality` run pending (blocked on `gemini-3.8-flash` `HTTP 503` / Free Tier `20 RPD` cap) |
+| Automated tests & static checks | `157` backend tests (`89` unit, `26` security, `42` Postgres integration), `13` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
+| API contract | `29` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
+
+**Read this honestly:** On a compact Python repository (`pallets/itsdangerous`) with a generous `6,000`-token budget, both AST and fixed-size chunking retrieve enough overlapping windows to tie (`15/15`); the difference shows up in mean target line coverage (`100.0%` vs. `81.3%`), tight context budgets (`1,000` tokens: `14/15` vs. `10/15`), and multi-overload C++ code (`Tessil/ordered-map`).
+
+---
+
+## What It Does
+
+* **Indexes public GitHub repositories** from their verified `head_sha` source archives (code and Markdown documentation).
+* **AST-aware chunking (`tree-sitter`)** for Python and C++, preserving function/class/method/struct boundaries, prepending file/scope context headers, and falling back to line-aware overlap with explicit recorded warnings when parsing fails.
+* **Hybrid retrieval:** exact cosine vector search (`pgvector`), Postgres `"simple"` full-text search (`tsvector`), and identifier/path trigram similarity (`pg_trgm`), combined via Reciprocal Rank Fusion (`rrf_k=60`) plus C++ `.hpp`/`.cpp` symbol linking.
+* **Cited, streamed Q&A over SSE:** every `[n]` marker is checked server-side against retrieved chunks before persistence, invalid handles are dropped, and `"Insufficient evidence..."` is an explicit, tested outcome.
+* **Onboarding guides, incremental re-index, and Chunk Inspector:** generates cited multi-section guides with Markdown download, reuses unchanged embeddings by `content_hash` on re-index, and lets visitors inspect AST vs. fallback splits per file.
+* **GitHub OAuth, rate limits, and anonymous demo:** sign in with GitHub (`prompt=select_account`) to add repositories, or try the pre-indexed public sample repository anonymously under per-IP quotas.
+
+*(GitHub commit history and issue/PR ingestion are modeled in schema/retrieval intent rules but not yet fetched by the GitHub client — see [Roadmap](#roadmap).)*
+
+---
+
+## Why This Exists
+
+New contributors spend hours hunting through unfamiliar files to understand where responsibilities live and why code behaves the way it does. Generic "chat with your repo" splitters slice source code at fixed character counts, cutting functions mid-body without symbol names and returning plausible but unverified answers. CodeTrace pairs structure-aware AST boundaries with hybrid identifier search and strict server-side citation checks.
+
+---
+
+## Architecture
 
 ```text
-├── backend/
-│   ├── Dockerfile           # Multi-stage build: Node 22 builds frontend/dist + Python 3.12 backend
-│   ├── alembic.ini          # Alembic migration config (app/db/migrations)
-│   └── app/
-│       ├── main.py          # FastAPI factory, security/CSRF/throttle/request-ID middleware, SPA serving
-│       ├── api/             # HTTP routes (/healthz, /readyz, /api/v1/{auth,repos,conversations,guides,jobs,usage})
-│       ├── core/            # Config, domain errors, AES-256-GCM token crypto, CSRF, rate limits, JSON logging
-│       ├── db/              # SQLAlchemy engine/session, readiness checks, Alembic migrations
-│       ├── models/          # ORM models (User, Session, GitHubCredential, Repository, Job, Chunk, Conversation, Message, Citation, Guide, UsageCounter)
-│       ├── schemas/         # Pydantic request/response schemas (source for OpenAPI -> frontend schema.ts)
-│       ├── repositories/    # Identity-aware DB queries, atomic chunk publish, quota upserts, cleanup/recovery
-│       ├── services/        # ingestion/, retrieval/, answering/, auth/, repos/, guides/, usage/
-│       ├── chunking/        # Pure AST (tree-sitter Python & C++), Markdown, line fallback & naive baseline
-│       ├── providers/       # Gemini HTTP, GitHub OAuth & archive/REST clients, plus offline fakes
-│       ├── prompts/         # Plain-text prompt templates (answer_v1, guide_v1)
-│       ├── worker/          # Background job runner, lease/retry lifecycle, and polling worker entrypoint
-│       └── cli/             # Management CLI (index-repo, run-eval, eval-quality, ask, seed-sample, cleanup)
-├── frontend/
-│   └── src/
-│       ├── api/             # Generated OpenAPI types (schema.ts) + typed fetch/SSE client
-│       ├── components/      # TopBar layout, CodeBlock, SourceViewer, MarkdownWithCitations, Toast, States
-│       ├── hooks/           # Sample/owner repository resolution hooks
-│       ├── lib/             # Theme provider & formatting helpers
-│       └── pages/           # Landing, Repositories, AddRepository, Progress, Workspace, Guide, Inspector, Settings, Error
-├── eval/                    # Question sets (Python & C++), injection fixtures, JSON/MD eval reports
-├── docs/                    # PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, LEARNING_PATH, phases/
-├── docker-compose.yml       # Postgres+pgvector (port 5433 -> 5432), app (8000), worker
-└── .env.example             # Environment variable names only (no secrets)
+  [Browser: React 18 + TypeScript SPA]
+        │  HTTPS / same-origin cookies, CSRF header, SSE token stream
+        ▼
+  [FastAPI App (`app.main:create_app`)] ──► Gemini LLM (`gemini-3.8-flash`)
+        │                                     (streamed answers, zero tools)
+        ▼
+  [PostgreSQL 16 + `pgvector` + `pg_trgm`]
+        ▲  (users, hashed sessions, jobs queue, staged/published chunks, citations)
+        │  claims queued jobs via `FOR UPDATE SKIP LOCKED` + 300s leases
+  [Worker (`python -m app.worker`)] ──► GitHub API (metadata & source tarball)
+                                    ──► Gemini Embeddings (`gemini-embedding-001`, 768d)
 ```
 
----
-
-## Local Setup in One Flow
-
-1. **Create `.env` from `.env.example`:**
-   Fill `APP_ENV=dev`, `APP_BASE_URL=http://localhost:8000`, `DATABASE_URL=postgresql://rag:rag_dev_password@localhost:5433/rag`, `EMBEDDING_API_KEY`, `LLM_API_KEY`, `LLM_MODEL=gemini-3.8-flash`, local crypto keys (`SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT`), and (for GitHub sign-in) `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URL=http://localhost:8000/api/v1/auth/github/callback`. Never commit `.env`.
-
-2. **Start PostgreSQL (`pgvector`) and apply migrations:**
-   ```powershell
-   docker compose up -d db
-   cd backend
-   python -m alembic upgrade head
-   ```
-
-3. **Seed the public sample repository (for anonymous `/try` demo & inspector):**
-   ```powershell
-   cd backend
-   python -m app.cli seed-sample https://github.com/pallets/itsdangerous
-   ```
-
-4. **Build the frontend & start the app + worker:**
-   ```powershell
-   cd frontend
-   npm ci
-   npm run build
-
-   # Terminal 1 (API + compiled SPA on http://localhost:8000)
-   cd ..\backend
-   python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
-
-   # Terminal 2 (Background indexing worker)
-   cd ..\backend
-   python -m app.worker
-   ```
-   Or run the full containerized stack (`db` + multi-stage `app` + `worker`):
-   ```powershell
-   docker compose up -d --build
-   docker compose exec app python -m alembic upgrade head
-   docker compose exec app python -m app.cli seed-sample https://github.com/pallets/itsdangerous
-   ```
-
-5. **Run verification suites (offline + Postgres):**
-   ```powershell
-   cd backend
-   python -m pytest tests -v
-
-   cd ..\frontend
-   npm run typecheck
-   npm run lint
-   npm run test
-   ```
-
-### Management CLI Quick Reference (`cd backend`)
-
-- `python -m app.cli seed-sample <github_url> [--enqueue-only] [--replace]`
-- `python -m app.cli index-repo <github_url> [--strategy ast|naive] [--sample]`
-- `python -m app.cli run-eval <github_url> --questions <json_path> [--out-dir ../eval/reports]`
-- `python -m app.cli eval-quality --spec ../eval/questions/pallets_itsdangerous.json:10 --spec ../eval/questions/tessil_ordered_map.json:10`
-- `python -m app.cli ask <github_url> "<question>" [--strategy ast|naive] [--fake-llm]`
-- `python -m app.cli cleanup [--usage-days 7] [--job-days 30] [--staged-grace-hours 1]`
+Modular monolith: one Python codebase running as an API process and a background worker, one PostgreSQL database, and one static SPA served directly by FastAPI in production. No Redis, Celery, Kafka, Elasticsearch, or external vector database. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DATABASE.md`](docs/DATABASE.md), and [`docs/API.md`](docs/API.md).
 
 ---
 
 ## Key Design Decisions
 
-- **AST-aware chunking (`tree-sitter` Python & C++):** Preserves function/method/class/struct/template/namespace boundaries with `qualified_symbol_name` headers, merges undersized sibling declarations, extracts docstrings/comments cleanly, links C++ header/source names via qualified symbol normalization, and records explicit parser fallback warnings rather than failing silently.
-- **Hybrid retrieval (`vector` + `FTS` + `pg_trgm` + RRF):** Combines semantic similarity (`pgvector` cosine distance), lexical exact/phrase matching (Postgres `simple` tsvector), and symbol/path similarity (`pg_trgm`) fused via Reciprocal Rank Fusion (`rrf_k=60`) so exact identifiers (`TimestampSigner.unsign`) and natural-language queries reinforce each other without fragile score calibration.
-- **One transactional Postgres database:** Relational ownership records, `pgvector` embeddings (`768` dims), full-text indexes, and worker job leases live together so chunk publishing transitions (`staged` -> `published` chunks + repo `ready` SHA) commit atomically inside a savepoint without leaving partial indexes visible.
-- **Untrusted repository defense:** GitHub tarballs undergo strict path-traversal, symlink/hardlink, extension, file-count, and uncompressed-size validation; indexed text is passed strictly inside delimited prompt blocks to an LLM with zero tools, rendered through DOMPurify + safe Markdown rules, and every `[n]` citation handle is server-verified against retrieved chunks before persistence or display.
-- **Decision log:** See [docs/DECISIONS.md](docs/DECISIONS.md).
+| Decision | Why | Alternative Rejected |
+|---|---|---|
+| AST-aware chunks (`tree-sitter`) | Keeps logical units, parent scope, and symbol names intact | Fixed-size character windows |
+| Hybrid retrieval + RRF (`k=60`) | Exact symbols need lexical/trigram matching; natural queries need semantics; rank fusion avoids score calibration | Vector search only |
+| Exact `pgvector` cosine search | Clean recall with `repo_id` / `source_type` / `path_prefix` filters at MVP repo sizes | Approximate HNSW index upfront |
+| Staged → atomic publish transaction | Concurrent readers keep querying old `published` chunks via Postgres MVCC; failed jobs never leak half-built indexes | In-place chunk updates |
+| Postgres job queue (`SKIP LOCKED`) | Eliminates Redis/Celery while giving atomic claims, leases, and crash recovery | Redis + Celery |
+| Opaque hashed sessions (`HttpOnly`) | Instant server-side revocation; DB leaks expose only SHA-256 hashes | JWT in `localStorage` |
+| Citation snapshots on messages | Old answers remain inspectable even after re-indexing deletes old chunks | Foreign key to mutable chunks only |
+| `fetch` `POST` SSE streaming | One-way server-to-client streaming with JSON body, CSRF headers, and `AbortController` | `EventSource` (`GET`-only) or WebSocket |
 
 ---
 
-## Evaluation Results
+## How Chunking Works
 
-All comparisons run AST vs. fixed-token naive baselines on the exact same commit, `gemini-embedding-001` (`768`-dim), `CHUNK_MAX_TOKENS=512`, `top_k=20` per channel, `rrf_k=60`, scored with **strategy-agnostic ground-truth line-span overlap** (`expected_spans`), **single-chunk intactness**, and language-aware symbol matching (Python & C++).
+Given a two-function Python file (`signer.py`, evaluated at `max_tokens=20` for illustration):
 
-### Default Context Budget (`6,000` tokens)
+```python
+def sign(secret, val):
+    return val + secret[:4]
 
-| Repository | Language | Scope | AST Line-Span Overlap | Naive Line-Span Overlap | AST Mean Line Cov | Naive Mean Line Cov | Fair Symbol Hit-Rate (AST vs. Naive) | Report |
-|---|---|---|---|---|---|---|---|---|
-| `pallets/itsdangerous` | Python | 15 questions, commit `672971d6` (`208` AST / `87` naive chunks) | **15/15 (100.0%)** | 15/15 (100.0%) | **100.0%** | 81.3% | 15/15 (100.0%) vs. 15/15 (100.0%) | [pallets_itsdangerous_ast_vs_naive.md](eval/reports/pallets_itsdangerous_ast_vs_naive.md) |
-| `Tessil/ordered-map` | C++ | 15 questions, commit `88b7a58f` (`812` AST / `179` naive chunks) | **15/15 (100.0%)** | 11/15 (73.3%) | **81.8%** | 58.8% | 15/15 (100.0%) vs. 14/15 (93.3%) | [Tessil_ordered-map_ast_vs_naive.md](eval/reports/Tessil_ordered-map_ast_vs_naive.md) |
+def verify(tok):
+    return tok.strip()
+```
 
-### Tight-to-Wide Context Budget Sweep (`1,000` → `6,000` tokens)
+* **Fixed-size baseline (`chunk_naive_fixed`):** Slices raw 80-character windows with no symbol metadata—cutting `verify` right after `return ` mid-statement:
+  * Chunk `0` (`symbol_name=None`, lines `1–5`): `"def sign(secret, val):\n    return val + secret[:4]\n\ndef verify(tok):\n    return "`
+* **AST-aware chunker (`chunk_python`):** Emits two intact functions, each carrying its file header, symbol name, kind, and exact line bounds:
+  * Chunk `0` (`symbol_name="sign"`, `symbol_kind="function"`, lines `1–2`): `"# file: signer.py\ndef sign(secret, val):\n    return val + secret[:4]"`
+  * Chunk `1` (`symbol_name="verify"`, `symbol_kind="function"`, lines `4–5`): `"# file: signer.py\ndef verify(tok):\n    return tok.strip()"`
+
+Oversized Python classes split into a class preamble plus per-method chunks (`parent_symbol=ClassName`), oversized functions split at inner statement blocks, parse errors fall back to 3-line-overlapping line chunks with a recorded `ChunkWarning`, and C++ normalizes `Namespace::Class::method` names across `.hpp` headers and `.cpp` sources.
+
+---
+
+## Evaluation
+
+* **Setup:** `15` questions on `pallets/itsdangerous` (Python, commit `672971d66a2ef9f85151e53283113f33d642dabd`, `208` AST / `87` naive chunks) and `15` questions on `Tessil/ordered-map` (C++, commit `88b7a58f5e9be7f87998bbcbdd3865023738ef92`, `812` AST / `179` naive chunks), author-written, same commit and models (`gemini-embedding-001`, `768` dims, `CHUNK_MAX_TOKENS=512`, `top_k=20`, `rrf_k=60`).
+* **Reproduce:** `cd backend && python -m app.cli run-eval <github_url> --questions <json_path>`
+* **Metrics:** Strategy-agnostic ground-truth **line-span overlap** (`expected_spans`), **single-chunk intactness**, **mean target line coverage**, plus language-aware symbol and file hit-rates.
+
+### Context Budget Sweep (`1,000` → `6,000` tokens)
 
 | Repository | Budget (tokens) | AST Span Overlap | Naive Span Overlap | AST Intact (1 chunk) | Naive Intact (1 chunk) | AST Mean Line Cov | Naive Mean Line Cov |
 |---|---|---|---|---|---|---|---|
@@ -144,14 +119,142 @@ All comparisons run AST vs. fixed-token naive baselines on the exact same commit
 | `Tessil/ordered-map` (C++) | `4,000` | **15/15 (100.0%)** | 10/15 (66.7%) | **7/15 (46.7%)** | 5/15 (33.3%) | **81.5%** | 52.2% |
 | `Tessil/ordered-map` (C++) | `6,000` | **15/15 (100.0%)** | 11/15 (73.3%) | **7/15 (46.7%)** | 6/15 (40.0%) | **81.8%** | 58.8% |
 
-- **Key finding:** Wide `6,000`-token budgets mask chunk-boundary quality on compact Python files (`15/15` ceiling tie), whereas tightening the context budget (`1,000` tokens) and measuring line-span overlap separates AST from naive (**`14/15` vs `10/15`** on Python, **`15/15` vs `2/15`** on C++, plus higher target line coverage at every budget). On C++ overloaded methods (`try_emplace`, `at`, `erase`, `find`), multiple overload declarations span separate AST chunks, which is why single-chunk intactness is `7/15` (`46.7%`) for AST while line-span overlap stays `15/15` (`100.0%`).
-- **Citation validity & live injection gate (`eval-quality`):** Offline integration tests verify `eval-quality` report generation, citation handle stripping, and prompt-injection handling (`eval/injection/`). Full 20-question + 1-injection live `eval-quality` (`21` LLM calls) exceeds Gemini Free Tier's `20 requests/day` limit on `gemini-3.8-flash` (`generate_content_free_tier_requests`); completing it + the 20-answer owner spot-check requires either splitting into `9+9` calls or using a billed key.
+* **Reports:** [`pallets_itsdangerous_ast_vs_naive.md`](eval/reports/pallets_itsdangerous_ast_vs_naive.md) · [`Tessil_ordered-map_ast_vs_naive.md`](eval/reports/Tessil_ordered-map_ast_vs_naive.md)
+* **Answer quality & live injection check:** Offline tests verify citation stripping and prompt-injection handling (`eval/injection/`). Live `eval-quality` (`20` answers + injection check) has not completed yet because Gemini Free Tier limits `gemini-3.8-flash` to `20 RPD` and recent probes returned upstream `HTTP 503`.
+* **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and retrieval metrics do not measure final answer quality.
 
 ---
 
-## Known Limitations & Tradeoffs
+## Security and Privacy
 
-- **Gemini Free Tier daily caps (`20` LLM RPD on `gemini-3.8-flash`, project RPD on `gemini-embedding-001`):** Free-tier `gemini-3.8-flash` allows `20` `generateContent` requests/day, and `gemini-embedding-001` enforces both RPM/TPM pacing and a daily project request cap. Live multi-repo `eval-quality` (`21` calls) exceeds the single-day Free Tier LLM allowance without a Tier-1/billing key or split runs.
-- **Compact-repo ceiling at wide `6,000`-token budgets:** On small repositories like `pallets/itsdangerous`, `budget=6000` with `top_k=20` per channel retrieves nearly the entire matching file (`15/15` tie), though AST still covers more of the target lines (`100.0%` vs `81.3%`) and separates cleanly at tighter budgets (`1,000` tokens: `14/15` vs `10/15`). Evaluating even larger multi-file codebases remains useful future work.
-- **Resumable failed-job staged chunks:** Failed jobs retain partial `staged` chunk progress in the DB for inspection until `cleanup` purges them, whereas hash-based embedding reuse (`get_published_embeddings_by_hash`) intentionally reads only `published` chunks so unvalidated embeddings never leak into another job.
-- **Production operations pending Phase 24:** Public HTTPS reverse proxy, scheduled cron execution of `python -m app.cli cleanup`, off-host encrypted Postgres backups with a verified restore drill, and external `/healthz` + `/readyz` uptime alerts are left for Phase 24 deployment.
+* **Sessions, tokens, and IPs:** Session cookies store opaque random tokens; PostgreSQL stores only SHA-256 hashes. GitHub OAuth tokens are encrypted at rest with **AES-256-GCM** (`TokenEncryptor`). Client IPs are stored only as salted SHA-256 hashes (never logged raw).
+* **Authorization & CSRF:** Ownership is enforced in `repositories/` on parent and child queries, returning `404` (never `403`) for inaccessible resources. State-changing requests require `X-Requested-By: web-app` plus a matching `Origin` header (`403 csrf_failed`).
+* **Untrusted repository defense:** Tarballs undergo path-traversal, symlink/hardlink, file-count, and size-cap validation; repository text sits inside XML-escaped `<retrieved_context>` data blocks with zero LLM tools; answers render through `marked` + `DOMPurify` (no raw HTML, Markdown images stripped, `https:` links only) under strict CSP headers (`_SPA_CSP`).
+* **Third-party data notice:** Only public repositories are supported. Questions, short conversation history, and retrieved public repository excerpts are sent to the Google Gemini API; Gemini Free Tier requests may be used by the provider for product improvement, which is disclosed in the UI.
+
+---
+
+## Quick Start
+
+**Prerequisites:** Docker Desktop, Python `3.12+`, Node.js `22+`, a Google Gemini API key, and (optional for higher GitHub limits / sign-in) a GitHub OAuth App or read-only token.
+
+1. Clone the repository and enter the folder:
+   ```powershell
+   git clone https://github.com/Rutuja-Ab/Codebase-Aware-Onboarding-Assistant.git
+   cd Codebase-Aware-Onboarding-Assistant
+   ```
+2. Copy `.env.example` to `.env` and fill required values (`DATABASE_URL`, `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT`, `EMBEDDING_API_KEY`, `LLM_API_KEY`, `LLM_MODEL=gemini-3.8-flash`, and optional GitHub OAuth variables). Never commit `.env`.
+3. Start PostgreSQL (`pgvector/pgvector:pg16`) and apply migrations:
+   ```powershell
+   docker compose up -d db
+   cd backend
+   python -m alembic upgrade head
+   ```
+4. Seed the public sample repository (`pallets/itsdangerous`):
+   ```powershell
+   python -m app.cli seed-sample https://github.com/pallets/itsdangerous
+   ```
+5. Build the frontend and start the API + worker (or run `docker compose up -d --build`):
+   ```powershell
+   cd ..\frontend
+   npm ci
+   npm run build
+
+   # Terminal 1: API + static SPA on http://localhost:8000
+   cd ..\backend
+   python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
+
+   # Terminal 2: Background worker
+   cd ..\backend
+   python -m app.worker
+   ```
+6. Open `http://localhost:8000` (try `/sample` and `/sample/inspector` without signing in).
+
+---
+
+## Configuration
+
+| Variable | Purpose | Secret |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL + pgvector connection URI | Yes |
+| `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT` | OAuth state HMAC, AES-256-GCM token key, IP hashing salt | Yes |
+| `GITHUB_OAUTH_CLIENT_ID` / `_SECRET` | GitHub OAuth sign-in | Secret only |
+| `LLM_API_KEY`, `EMBEDDING_API_KEY` | Google Gemini API keys | Yes |
+| `LLM_MODEL`, `EMBEDDING_MODEL`, `EMBEDDING_DIM` | Model names (`gemini-3.8-flash`, `gemini-embedding-001`) and vector size (`768`) | No |
+| Limits, quotas, chunk/retrieval sizes | See [`.env.example`](.env.example) | No |
+
+---
+
+## Project Structure
+
+```text
+.github/workflows/ci.yml   CI workflow (Ruff, mypy, Alembic + pytest, OpenAPI drift, Vitest, build)
+backend/app/               api, chunking, cli, core, db, models, prompts, providers, repositories, schemas, services, worker
+frontend/src/              api, components, hooks, lib, pages, styles
+eval/                      questions, reports, injection fixtures
+docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, phases/
+```
+
+---
+
+## Testing
+
+* **Backend (with Postgres running):**
+  `cd backend && python -m ruff check . && python -m mypy app && python -m pytest tests -v`
+* **Frontend:**
+  `cd frontend && npm run typecheck && npm run lint && npm run test && npm run build && npm audit --omit=dev`
+* **What is covered:** Python/C++ chunker golden files, database constraints and migration drift (`alembic check`), cross-user `404` authorization, CSRF/OAuth/archive security fixtures, worker crash/lease recovery and job cancellation, hybrid Postgres retrieval, SSE streaming contract, and UI/sanitization tests.
+* **Manual live evaluation:**
+  `cd backend && python -m app.cli eval-quality --spec ../eval/questions/pallets_itsdangerous.json:9 --spec ../eval/questions/tessil_ordered_map.json:9`
+
+---
+
+## Deployment
+
+* **Status:** Production container config ([`backend/Dockerfile`](backend/Dockerfile), [`docker-compose.prod.yml`](docker-compose.prod.yml), [`Caddyfile`](Caddyfile)) is written and verified locally via `docker compose up -d --build` (`/healthz`, `/readyz`, SPA serving, worker polling).
+* **Not yet done:** Public VM hosting + DNS TLS provisioning, scheduled `python -m app.cli cleanup` cron, off-host encrypted Postgres backups with a tested restore drill, and external uptime alerts.
+
+---
+
+## Known Limitations
+
+* Evaluation currently covers `15` author-written questions each on two compact repos (`pallets/itsdangerous` and `Tessil/ordered-map`), with a `6,000`-token tie on Python.
+* Commit history and GitHub issues/PRs are **not** yet fetched by `HttpGitHubClient` (only repository metadata and `head_sha` source archives are indexed).
+* C++ preprocessor macros are not expanded; unparseable macro blocks fall back to line-aware chunking with recorded warnings.
+* No cross-file call-graph reasoning beyond qualified C++ `.hpp`/`.cpp` symbol linking.
+* Free-tier Gemini caps (`20 RPD` on `gemini-3.8-flash`) limit live Q&A volume without billing; recent probes also encountered transient upstream `HTTP 503` responses.
+* Not yet measured/audited end-to-end: live 20-answer spot-check (`H7`), live `N1` latency percentiles (`p50`/`p95`), browser Lighthouse/200%-zoom accessibility pass, live multi-repo guide quality (`O1`), and a fresh-machine clone run (`A1`).
+
+---
+
+## Roadmap
+
+1. Complete live `eval-quality` (`H7` 20-answer spot-check + live `I1` injection report) and `N1` latency measurements once Gemini availability/quota allows.
+2. Benchmark on larger multi-file repositories with cross-file and change-history questions.
+3. Add commit history & issue/PR fetching cleanly inside `HttpGitHubClient` + ingestion worker.
+4. Provision public hosting (`docker-compose.prod.yml` + `Caddyfile`), scheduled cleanup, backup + verified restore drill, and record a 90-second demo walkthrough.
+5. Add shared Redis/edge rate limiting and `pgvector` HNSW indexes if concurrent traffic or chunk volume requires them.
+
+---
+
+## Documentation
+
+[`docs/PRD.md`](docs/PRD.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATABASE.md`](docs/DATABASE.md) · [`docs/API.md`](docs/API.md) · [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`AGENTS.md`](AGENTS.md)
+
+---
+
+## How This Was Built
+
+Specified first across product, architecture, database, API, and design documents, then implemented iteratively with an AI coding agent working under [`AGENTS.md`](AGENTS.md), with architectural choices, bug fixes (such as SQLAlchemy `<2.1` pinning for `psycopg2` container startup, `gemini-3.8-flash` quota/retry hardening, and fairer line-overlap evaluation metrics), and tests reviewed and verified locally.
+
+---
+
+## License
+
+No license file has been added to this repository yet. Add a `LICENSE` file before public distribution.
+
+---
+
+## Author
+
+`Rutuja-Ab` · [GitHub Repository](https://github.com/Rutuja-Ab/Codebase-Aware-Onboarding-Assistant)
