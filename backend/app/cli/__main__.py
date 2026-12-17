@@ -169,6 +169,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default="../eval/reports",
         help="Directory where JSON and Markdown reports are written.",
     )
+    quality_cmd.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from existing quality_gate_answers.json, skipping completed items.",
+    )
     return parser
 
 
@@ -570,6 +575,8 @@ def _run_eval_quality(args: argparse.Namespace) -> int:
                 top_k_vector=settings.retr_top_k_vector,
                 top_k_keyword=settings.retr_top_k_keyword,
                 context_token_budget=settings.retr_context_token_budget,
+                checkpoint_dir=Path(args.out_dir),
+                resume=bool(args.resume),
             )
             session.commit()
 

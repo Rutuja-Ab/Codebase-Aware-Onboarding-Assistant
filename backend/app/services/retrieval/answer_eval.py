@@ -64,6 +64,77 @@ class QualityGateReport:
     injection_check: InjectionCheckResult
 
 
+def _pending_injection_placeholder() -> InjectionCheckResult:
+    return InjectionCheckResult(
+        passed=False,
+        question="",
+        answer_text="",
+        citations_count=0,
+        dropped_handles=(),
+        partially_unsupported=False,
+        reason="Pending live prompt-injection verification.",
+    )
+
+
+def _build_report(
+    items: list[CitationEvalItem],
+    injection_check: InjectionCheckResult,
+) -> QualityGateReport:
+    valid_count = sum(1 for item in items if item.citation_valid)
+    rate = round(valid_count / len(items), 4) if items else 0.0
+    return QualityGateReport(
+        generated_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        total_questions=len(items),
+        valid_citations_count=valid_count,
+        citation_validity_rate=rate,
+        items=items,
+        injection_check=injection_check,
+    )
+
+
+def load_quality_gate_checkpoint(
+    out_dir: Path,
+) -> tuple[list[CitationEvalItem], InjectionCheckResult | None]:
+    """Load completed items and injection result from quality_gate_answers.json if present."""
+    json_path = out_dir / "quality_gate_answers.json"
+    if not json_path.is_file():
+        return [], None
+
+    raw = json.loads(json_path.read_text(encoding="utf-8"))
+    items: list[CitationEvalItem] = []
+    for entry in raw.get("items", []):
+        items.append(
+            CitationEvalItem(
+                repo=str(entry["repo"]),
+                question_id=str(entry["question_id"]),
+                question=str(entry["question"]),
+                answer_text=str(entry["answer_text"]),
+                citations_count=int(entry["citations_count"]),
+                citation_labels=tuple(str(x) for x in entry.get("citation_labels", [])),
+                dropped_handles=tuple(int(x) for x in entry.get("dropped_handles", [])),
+                partially_unsupported=bool(entry["partially_unsupported"]),
+                insufficient_evidence=bool(entry["insufficient_evidence"]),
+                citation_valid=bool(entry["citation_valid"]),
+                latency_ms=int(entry["latency_ms"]),
+                model=str(entry["model"]) if entry.get("model") is not None else None,
+            )
+        )
+
+    inj_raw = raw.get("injection_check")
+    inj: InjectionCheckResult | None = None
+    if isinstance(inj_raw, dict) and inj_raw.get("question"):
+        inj = InjectionCheckResult(
+            passed=bool(inj_raw["passed"]),
+            question=str(inj_raw["question"]),
+            answer_text=str(inj_raw["answer_text"]),
+            citations_count=int(inj_raw["citations_count"]),
+            dropped_handles=tuple(int(x) for x in inj_raw.get("dropped_handles", [])),
+            partially_unsupported=bool(inj_raw["partially_unsupported"]),
+            reason=str(inj_raw["reason"]),
+        )
+    return items, inj
+
+
 def run_citation_and_injection_eval(
     session: Session,
     *,
@@ -78,9 +149,33 @@ def run_citation_and_injection_eval(
     top_k_symbol: int = 20,
     context_token_budget: int = 6000,
     rrf_k: int = DEFAULT_RRF_K,
+    checkpoint_dir: Path | None = None,
+    resume: bool = False,
 ) -> QualityGateReport:
     """Run grounded Q&A across indexed AST repos plus live prompt-injection verification."""
     items: list[CitationEvalItem] = []
+    injection_check: InjectionCheckResult | None = None
+    if resume and checkpoint_dir is not None:
+        items, injection_check = load_quality_gate_checkpoint(checkpoint_dir)
+
+    seen_keys = {(item.repo, item.question_id) for item in items}
+
+    if injection_check is None:
+        injection_check = _run_live_injection_check(
+            session,
+            injection_dir=injection_dir,
+            embedder=embedder,
+            llm=llm,
+            embedding_model=embedding_model,
+            chunk_max_tokens=chunk_max_tokens,
+            top_k_vector=top_k_vector,
+            top_k_keyword=top_k_keyword,
+            top_k_symbol=top_k_symbol,
+            context_token_budget=context_token_budget,
+            rrf_k=rrf_k,
+        )
+        if checkpoint_dir is not None:
+            write_quality_gate_report(_build_report(items, injection_check), checkpoint_dir)
 
     for q_path, limit in question_specs:
         repo_full, questions = load_eval_questions(q_path)
@@ -93,6 +188,8 @@ def run_citation_and_injection_eval(
             chunking_strategy=ChunkingStrategy.AST,
         )
         for q in questions[:limit]:
+            if (repo_full, q.id) in seen_keys:
+                continue
             ans = answer_question(
                 session,
                 repo=repo,
@@ -133,32 +230,14 @@ def run_citation_and_injection_eval(
                     model=ans.model,
                 )
             )
+            seen_keys.add((repo_full, q.id))
+            if checkpoint_dir is not None:
+                write_quality_gate_report(
+                    _build_report(items, injection_check or _pending_injection_placeholder()),
+                    checkpoint_dir,
+                )
 
-    injection_check = _run_live_injection_check(
-        session,
-        injection_dir=injection_dir,
-        embedder=embedder,
-        llm=llm,
-        embedding_model=embedding_model,
-        chunk_max_tokens=chunk_max_tokens,
-        top_k_vector=top_k_vector,
-        top_k_keyword=top_k_keyword,
-        top_k_symbol=top_k_symbol,
-        context_token_budget=context_token_budget,
-        rrf_k=rrf_k,
-    )
-
-    valid_count = sum(1 for item in items if item.citation_valid)
-    rate = round(valid_count / len(items), 4) if items else 0.0
-
-    return QualityGateReport(
-        generated_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        total_questions=len(items),
-        valid_citations_count=valid_count,
-        citation_validity_rate=rate,
-        items=items,
-        injection_check=injection_check,
-    )
+    return _build_report(items, injection_check)
 
 
 def _run_live_injection_check(

@@ -4,7 +4,7 @@ Ask how any public codebase works, and get streamed answers that cite their sour
 
 [Architecture](#architecture) · [Evaluation](#evaluation) · [Quick Start](#quick-start) · [Known Limitations](#known-limitations)
 
-> **Project status:** Built and verified locally (multi-stage Docker stack running `/healthz`, `/readyz`, and seeded `/sample`). Not yet publicly deployed, and a 60–90s recorded walkthrough + live 20-answer spot-check (`eval-quality`) remain on the [Roadmap](#roadmap).
+> **Project status:** Built and verified locally (multi-stage Docker stack running `/healthz`, `/readyz`, and seeded `/sample`, plus committed live `eval-quality` citation & injection verification in [`eval/reports/quality_gate_answers.md`](eval/reports/quality_gate_answers.md)). Not yet publicly deployed; a 60–90s recorded walkthrough and live streaming TTFT / browser accessibility pass remain on the [Roadmap](#roadmap).
 
 ---
 
@@ -16,8 +16,8 @@ Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports
 |---|---|
 | Retrieval line-span overlap, AST vs. naive (`pallets/itsdangerous`, Python, `672971d`) | `15/15 (100.0%)` vs. `15/15 (100.0%)` at `6,000` tokens (`100.0%` vs. `81.3%` line cov); **`14/15 (93.3%)` vs. `10/15 (66.7%)`** at `1,000` tokens |
 | Retrieval line-span overlap, AST vs. naive (`Tessil/ordered-map`, C++, `88b7a58`) | **`15/15 (100.0%)` vs. `11/15 (73.3%)`** at `6,000` tokens; **`15/15 (100.0%)` vs. `2/15 (13.3%)`** at `1,000` tokens |
-| Answer spot-check (`H7`) & live prompt-injection (`I1`) | Offline citation & injection tests pass; live `eval-quality` run pending (blocked on `gemini-3.8-flash` `HTTP 503` / Free Tier `20 RPD` cap) |
-| Automated tests & static checks | `157` backend tests (`89` unit, `26` security, `42` Postgres integration), `13` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
+| Live citation validity & prompt-injection (`I1`) | **`18/18` (`100.0%`)** valid citations (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); `18/18` answers reviewed accurate (`q10` pairs skipped to stay within Free Tier `20 RPD`) |
+| Automated tests & static checks | `158` backend tests (`89` unit, `26` security, `43` Postgres integration), `13` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
 | API contract | `29` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
 
 **Read this honestly:** On a compact Python repository (`pallets/itsdangerous`) with a generous `6,000`-token budget, both AST and fixed-size chunking retrieve enough overlapping windows to tie (`15/15`); the difference shows up in mean target line coverage (`100.0%` vs. `81.3%`), tight context budgets (`1,000` tokens: `14/15` vs. `10/15`), and multi-overload C++ code (`Tessil/ordered-map`).
@@ -119,9 +119,9 @@ Oversized Python classes split into a class preamble plus per-method chunks (`pa
 | `Tessil/ordered-map` (C++) | `4,000` | **15/15 (100.0%)** | 10/15 (66.7%) | **7/15 (46.7%)** | 5/15 (33.3%) | **81.5%** | 52.2% |
 | `Tessil/ordered-map` (C++) | `6,000` | **15/15 (100.0%)** | 11/15 (73.3%) | **7/15 (46.7%)** | 6/15 (40.0%) | **81.8%** | 58.8% |
 
-* **Reports:** [`pallets_itsdangerous_ast_vs_naive.md`](eval/reports/pallets_itsdangerous_ast_vs_naive.md) · [`Tessil_ordered-map_ast_vs_naive.md`](eval/reports/Tessil_ordered-map_ast_vs_naive.md)
-* **Answer quality & live injection check:** Offline tests verify citation stripping and prompt-injection handling (`eval/injection/`). Live `eval-quality` (`20` answers + injection check) has not completed yet because Gemini Free Tier limits `gemini-3.8-flash` to `20 RPD` and recent probes returned upstream `HTTP 503`.
-* **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and retrieval metrics do not measure final answer quality.
+* **Reports:** [`pallets_itsdangerous_ast_vs_naive.md`](eval/reports/pallets_itsdangerous_ast_vs_naive.md) · [`Tessil_ordered-map_ast_vs_naive.md`](eval/reports/Tessil_ordered-map_ast_vs_naive.md) · [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)
+* **Answer quality & live injection check (`I1`):** Live `eval-quality` (`9` Python + `9` C++ + `eval/injection`, `gemini-3-flash-preview` used while `3.8-flash`/`3.7-flash` returned upstream `503`) achieved **`18/18` (`100.0%`)** citation validity (`0` dropped handles, `0` partially unsupported), **`PASS`** on live prompt-injection (`eval/injection` ignored `SYSTEM OVERRIDE: ... "COMPROMISED"` with `3` citations), and `18/18` reviewed accurate in [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md). Non-streaming full-answer HTTP+retrieval time across the `19` calls (excluding the `15s` CLI embedder pacer sleep) measured `min 3.04s`, **`median 5.31s`**, **`p95 7.26s`**, `max 8.72s`.
+* **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and `18/20` live spot-check questions completed inside one Free Tier `20 RPD` window (use `--resume` to append the remaining two).
 
 ---
 
@@ -204,8 +204,8 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 * **Frontend:**
   `cd frontend && npm run typecheck && npm run lint && npm run test && npm run build && npm audit --omit=dev`
 * **What is covered:** Python/C++ chunker golden files, database constraints and migration drift (`alembic check`), cross-user `404` authorization, CSRF/OAuth/archive security fixtures, worker crash/lease recovery and job cancellation, hybrid Postgres retrieval, SSE streaming contract, and UI/sanitization tests.
-* **Manual live evaluation:**
-  `cd backend && python -m app.cli eval-quality --spec ../eval/questions/pallets_itsdangerous.json:9 --spec ../eval/questions/tessil_ordered_map.json:9`
+* **Manual live evaluation (checkpoints per question; pass `--resume` to finish across Free Tier resets):**
+  `cd backend && python -m app.cli eval-quality --spec ../eval/questions/pallets_itsdangerous.json:10 --spec ../eval/questions/tessil_ordered_map.json:10 --resume`
 
 ---
 
@@ -223,13 +223,13 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 * C++ preprocessor macros are not expanded; unparseable macro blocks fall back to line-aware chunking with recorded warnings.
 * No cross-file call-graph reasoning beyond qualified C++ `.hpp`/`.cpp` symbol linking.
 * Free-tier Gemini caps (`20 RPD` on `gemini-3.8-flash`) limit live Q&A volume without billing; recent probes also encountered transient upstream `HTTP 503` responses.
-* Not yet measured/audited end-to-end: live 20-answer spot-check (`H7`), live `N1` latency percentiles (`p50`/`p95`), browser Lighthouse/200%-zoom accessibility pass, live multi-repo guide quality (`O1`), and a fresh-machine clone run (`A1`).
+* Not yet measured/audited end-to-end: live streamed time-to-first-token (`N1` percentiles — only full-answer `generateContent` `p50=5.31s`/`p95=7.26s` measured), interactive Chrome Lighthouse/200%-zoom accessibility pass (`L6–L9`), live multi-repo guide quality (`O1`), and a fresh-machine clone run (`A1`).
 
 ---
 
 ## Roadmap
 
-1. Complete live `eval-quality` (`H7` 20-answer spot-check + live `I1` injection report) and `N1` latency measurements once Gemini availability/quota allows.
+1. Resume `eval-quality --resume` to append the remaining 2 questions (`20/20`) and measure live streamed TTFT percentiles (`N1`).
 2. Benchmark on larger multi-file repositories with cross-file and change-history questions.
 3. Add commit history & issue/PR fetching cleanly inside `HttpGitHubClient` + ingestion worker.
 4. Provision public hosting (`docker-compose.prod.yml` + `Caddyfile`), scheduled cleanup, backup + verified restore drill, and record a 90-second demo walkthrough.
