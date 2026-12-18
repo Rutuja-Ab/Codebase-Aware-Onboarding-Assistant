@@ -1,7 +1,14 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rag}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
@@ -27,12 +34,14 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-rag}
     restart: "no"
+    logging: *default-logging
 
   app:
     build:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    logging: *default-logging
     env_file:
       - .env
     depends_on:
@@ -44,6 +53,7 @@ services:
       APP_ENV: prod
       ENABLE_API_DOCS: "false"
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      MAX_GLOBAL_QUESTIONS_PER_DAY: ${MAX_GLOBAL_QUESTIONS_PER_DAY:-18}
       DATABASE_URL: postgresql://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-rag}
     healthcheck:
       test:
@@ -62,6 +72,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    logging: *default-logging
     env_file:
       - .env
     command: ["python", "-m", "app.worker"]
@@ -78,6 +89,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       app:
         condition: service_healthy

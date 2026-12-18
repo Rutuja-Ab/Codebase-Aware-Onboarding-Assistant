@@ -163,6 +163,11 @@ export function formatApiErrorMessage(err: ApiClientError): string {
     case "quota_exceeded": {
       const limitName = typeof err.details?.limit === "string" ? err.details.limit : "daily";
       const resetsAt = typeof err.details?.resets_at === "string" ? err.details.resets_at : null;
+      if (limitName === "global_question") {
+        return resetsAt
+          ? `Demo daily limit reached (resets at ${resetsAt}). Watch the walkthrough video in the repository README or check back after reset.`
+          : "Demo daily limit reached. Watch the walkthrough video in the repository README or try again tomorrow.";
+      }
       return resetsAt
         ? `Daily ${limitName} limit reached. Resets at ${resetsAt}.`
         : `Daily ${limitName} limit reached.`;

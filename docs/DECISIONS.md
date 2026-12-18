@@ -91,3 +91,10 @@ Apply exactly these, nothing else. Mention each in the task report.
 - **Docker multi-stage packaging:** Updated `backend/Dockerfile` and `docker-compose.yml` to build `frontend/dist` inside a `node:22-alpine` stage and copy it into `/repo/frontend/dist` alongside `/repo/backend`, matching `backend/app/main.py` SPA resolution.
 - **Dev loopback origin allowance:** In non-`prod` environments (`APP_ENV=dev`/`test`), `expand_local_dev_origins` allows `http://localhost:<port>` <-> `http://127.0.0.1:<port>` loopback variants for CSRF origin validation; `prod` enforces the exact configured `APP_BASE_URL` origin.
 - **Deferred item (`react-router-dom`):** Kept `react-router-dom@^6.28.0` pending owner approval for a major bump to `v7`, and documented the `npm audit --omit=dev` advisory transparently in `README.md`.
+
+---
+
+## 2026-12-18: Pre-deployment global daily question cap & Compose hardening
+
+- **Global daily question cap (`MAX_GLOBAL_QUESTIONS_PER_DAY`):** Added an optional deployment-wide daily question quota (`subject_type='global'` in `usage_counters` via Alembic migration `0006_global_usage_subject`) configured to `18` by default in `docker-compose.prod.yml` so live Free-Tier demos (`20 RPD`) degrade cleanly with `429 quota_exceeded` (`details.limit="global_question"`) and walkthrough guidance rather than hitting upstream provider errors. Pre-output failures refund both caller and global counters.
+- **Compose & DB-role documentation:** Added `json-file` container log rotation (`10m` × `3`) to all services in `docker-compose.prod.yml`, kept `POSTGRES_PASSWORD` as the single password source, and documented in `README.md` that production Compose connects as the single `POSTGRES_USER` owner role for demo simplicity rather than separate `migrator`/`app` DB roles (`DATABASE §7`).

@@ -124,6 +124,15 @@ def test_usage_endpoint_never_stores_raw_ip_and_separates_anon_vs_signed_in() ->
         assert anon_body["limits"]["guide"] is None
         assert anon_body["repos"] is None
 
+        # Spoofed leftmost X-Forwarded-For values must hit the exact same IP quota bucket.
+        spoofed_usage = client.get(
+            "/api/v1/usage",
+            headers={"X-Forwarded-For": f"1.1.1.1, {raw_ip}"},
+        )
+        assert spoofed_usage.status_code == 200
+        expected_question_quota = {"limit": 10, "used": 2, "remaining": 8}
+        assert spoofed_usage.json()["limits"]["question"] == expected_question_quota
+
         # Sign in via OAuth -> GET /usage switches to user quotas & repo count.
         login_resp = client.get("/api/v1/auth/github/login", follow_redirects=False)
         state = parse_qs(urlsplit(login_resp.headers["location"]).query)["state"][0]

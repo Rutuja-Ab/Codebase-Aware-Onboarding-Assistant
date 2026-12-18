@@ -74,6 +74,7 @@ class Settings(BaseModel):
     max_questions_per_day: int = Field(default=50, gt=0)
     max_guides_per_day: int = Field(default=5, gt=0)
     max_anon_questions_per_ip_per_day: int = Field(default=10, gt=0)
+    max_global_questions_per_day: int | None = Field(default=None, ge=0)
     reindex_cooldown_minutes: int = Field(default=60, gt=0)
     max_source_files: int = Field(default=2000, gt=0)
     max_source_mb: int = Field(default=50, gt=0)

@@ -352,6 +352,7 @@ Codes are stable. New codes may be added. Existing meanings do not change within
 |---|---|---|---|---|
 | Questions / user / day | 50 | `POST .../messages` | Accepted | Refunded if **no output was produced** (provider failure, early disconnect) |
 | Anonymous questions / IP / day | 10 | Same, sample repo, anonymous | Accepted | Same |
+| Global demo questions / day (optional) | Unset locally (`18` in prod Compose via `MAX_GLOBAL_QUESTIONS_PER_DAY`) | `POST .../messages` across all callers | Accepted | Same. Exceeding returns `429 quota_exceeded` (`details.limit = "global_question"`). |
 | Guides / user / day | 5 | `POST .../guides` | Accepted | Refunded if the job fails permanently before producing any section |
 | Repos / user | 3 | `POST /repos` | Counted from existing repos | Frees up on delete |
 | Re-index | 1 per repo per hour | `POST .../reindex` | From the latest index job's creation time | None |

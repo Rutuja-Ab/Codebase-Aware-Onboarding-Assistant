@@ -91,4 +91,17 @@ describe("API client error mapping and CSRF headers", () => {
     expect(buildGithubLoginUrl("https://evil.com")).toBe("/api/v1/auth/github/login");
     expect(buildGithubLoginUrl("//evil.com")).toBe("/api/v1/auth/github/login");
   });
+
+  it("formats global demo question quota exhaustion with walkthrough guidance", () => {
+    const err = new ApiClientError({
+      httpStatus: 429,
+      code: "quota_exceeded",
+      message: "Live demo daily limit reached.",
+      details: { limit: "global_question", resets_at: "2026-12-19T00:00:00Z" },
+      retryAfter: 3600,
+    });
+    expect(formatApiErrorMessage(err)).toContain("Demo daily limit reached");
+    expect(formatApiErrorMessage(err)).toContain("walkthrough video");
+    expect(formatApiErrorMessage(err)).toContain("2026-12-19T00:00:00Z");
+  });
 });

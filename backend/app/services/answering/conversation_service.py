@@ -84,7 +84,9 @@ from app.services.retrieval.service import retrieve_context
 from app.services.usage.service import (
     get_usage_summary,
     refund_daily_quota,
+    refund_global_question_quota,
     reserve_daily_quota,
+    reserve_global_question_quota,
 )
 
 _PREVIEW_MAX_CHARS = 120
@@ -131,6 +133,7 @@ class PreparedQuestionStream:
     subject_id: str
     caller_user_id: uuid.UUID | None
     client_ip_hash: str
+    global_quota_reserved: bool = False
 
 
 def _truncate_preview(text: str | None) -> str | None:
@@ -482,6 +485,10 @@ def prepare_question_stream(
             subject_id = client_ip_hash
             limit = settings.max_anon_questions_per_ip_per_day
 
+        global_reserved = reserve_global_question_quota(
+            session,
+            limit=settings.max_global_questions_per_day,
+        )
         reserve_daily_quota(
             session,
             subject_type=subject_type,
@@ -519,6 +526,7 @@ def prepare_question_stream(
             subject_id=subject_id,
             caller_user_id=caller.user_id,
             client_ip_hash=client_ip_hash,
+            global_quota_reserved=global_reserved,
         )
     except Exception:
         session.rollback()
@@ -623,6 +631,8 @@ def _refund_question_quota(
             subject_id=prepared.subject_id,
             limit_type=UsageLimitType.QUESTION,
         )
+        if prepared.global_quota_reserved:
+            refund_global_question_quota(db)
         db.commit()
 
 

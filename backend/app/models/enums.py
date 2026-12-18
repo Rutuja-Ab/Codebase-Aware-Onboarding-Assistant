@@ -86,6 +86,7 @@ class UsageSubjectType(StrEnum):
 
     USER = "user"
     IP = "ip"
+    GLOBAL = "global"
 
 
 class UsageLimitType(StrEnum):

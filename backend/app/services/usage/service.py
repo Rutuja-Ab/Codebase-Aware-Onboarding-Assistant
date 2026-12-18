@@ -17,6 +17,8 @@ from app.repositories.usage import (
     reserve_usage_counter,
 )
 
+GLOBAL_USAGE_SUBJECT_ID = "global"
+
 
 @dataclass(frozen=True, slots=True)
 class QuotaBucketStatus:
@@ -112,6 +114,53 @@ def refund_daily_quota(
         subject_id=subject_id,
         limit_type=limit_type,
         day=utc_day,
+    )
+
+
+def reserve_global_question_quota(
+    session: Session,
+    *,
+    limit: int | None,
+    now: datetime | None = None,
+) -> bool:
+    """Reserve one unit from the demo-wide daily question cap if configured (> 0)."""
+    if limit is None or limit <= 0:
+        return False
+    utc_day, next_midnight, retry_after = utc_day_bounds(now)
+    resets_at_iso = format_utc_iso(next_midnight)
+    new_count = reserve_usage_counter(
+        session,
+        subject_type=UsageSubjectType.GLOBAL,
+        subject_id=GLOBAL_USAGE_SUBJECT_ID,
+        limit_type=UsageLimitType.QUESTION,
+        day=utc_day,
+        limit=limit,
+    )
+    if new_count is None:
+        raise RateLimitExceededError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=(
+                f"Live demo daily limit ({limit}) reached; resets at {resets_at_iso}. "
+                "Watch the walkthrough video in the repository README or check back after reset."
+            ),
+            retry_after=retry_after,
+            details={"limit": "global_question", "resets_at": resets_at_iso},
+        )
+    return True
+
+
+def refund_global_question_quota(
+    session: Session,
+    *,
+    now: datetime | None = None,
+) -> int:
+    """Refund one reserved unit of the demo-wide daily question counter."""
+    return refund_daily_quota(
+        session,
+        subject_type=UsageSubjectType.GLOBAL,
+        subject_id=GLOBAL_USAGE_SUBJECT_ID,
+        limit_type=UsageLimitType.QUESTION,
+        now=now,
     )
 
 

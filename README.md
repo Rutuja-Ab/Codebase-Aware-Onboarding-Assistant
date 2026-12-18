@@ -18,7 +18,7 @@ Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports
 | Retrieval line-span overlap, AST vs. naive (`Tessil/ordered-map`, C++, `88b7a58`) | **`15/15 (100.0%)` vs. `11/15 (73.3%)`** at `6,000` tokens; **`15/15 (100.0%)` vs. `2/15 (13.3%)`** at `1,000` tokens |
 | Live citation validity & prompt-injection (`H7`, `I1`) | **`20/20` (`100.0%`)** valid citations (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); `20/20` answers reviewed accurate |
 | Live SSE streaming (`N1`) & guides (`O1`) | `5/5` SSE streams (`H1`–`H4`, incl. follow-up & `"Insufficient evidence"`) **median TTFT `4.29s`, p95 `6.38s`** (`gemini-3-flash-preview`); 6-section `pallets/itsdangerous` guide generated **`38` cited sources** in `24.57s` |
-| Automated tests & static checks | `158` backend tests (`89` unit, `26` security, `43` Postgres integration), `13` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
+| Automated tests & static checks | `160` backend tests (`89` unit, `26` security, `45` Postgres integration), `14` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
 | API contract | `29` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
 
 **Read this honestly:** On a compact Python repository (`pallets/itsdangerous`) with a generous `6,000`-token budget, both AST and fixed-size chunking retrieve enough overlapping windows to tie (`15/15`); the difference shows up in mean target line coverage (`100.0%` vs. `81.3%`), tight context budgets (`1,000` tokens: `14/15` vs. `10/15`), and multi-overload C++ code (`Tessil/ordered-map`).
@@ -212,13 +212,14 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 
 ## Deployment
 
-* **Status:** Production container config ([`backend/Dockerfile`](backend/Dockerfile), [`docker-compose.prod.yml`](docker-compose.prod.yml), [`Caddyfile`](Caddyfile)) is written and verified locally via `docker compose up -d --build` (`/healthz`, `/readyz`, SPA serving, worker polling).
-* **Not yet done:** Public VM hosting + DNS TLS provisioning, scheduled `python -m app.cli cleanup` cron, off-host encrypted Postgres backups with a tested restore drill, and external uptime alerts.
+* **Status:** Production container config ([`backend/Dockerfile`](backend/Dockerfile), [`docker-compose.prod.yml`](docker-compose.prod.yml), [`Caddyfile`](Caddyfile)) publishes only Caddy (`80`/`443`), builds `DATABASE_URL` from `POSTGRES_PASSWORD`, and caps container log rotation (`10m` × `3`). Verified locally via `docker compose up -d --build` (`/healthz`, `/readyz`, SPA serving, worker polling).
+* **Not yet done:** Public VM hosting + DNS TLS provisioning, split least-privilege Postgres `migrator`/`app` DB roles (`docs/DATABASE.md §7` — compose currently connects as `POSTGRES_USER`), scheduled `python -m app.cli cleanup` cron, off-host encrypted Postgres backups with a tested restore drill, and external uptime alerts.
 
 ---
 
 ## Known Limitations
 
+* [`docker-compose.prod.yml`](docker-compose.prod.yml) connects both `app` and `worker` using the single `POSTGRES_USER` database owner rather than separate `migrator` and restricted `app` PostgreSQL roles (`docs/DATABASE.md §7`).
 * Evaluation currently covers `15` author-written questions each on two compact repos (`pallets/itsdangerous` and `Tessil/ordered-map`), with a `6,000`-token tie on Python.
 * Commit history and GitHub issues/PRs are **not** yet fetched by `HttpGitHubClient` (only repository metadata and `head_sha` source archives are indexed).
 * C++ preprocessor macros are not expanded; unparseable macro blocks fall back to line-aware chunking with recorded warnings.

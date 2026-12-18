@@ -279,8 +279,8 @@ Only assistant messages may be rated (enforced in the service layer).
 ### 3.12 `usage_counters`
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
-| subject_type | text | NN, CHECK in (`user`,`ip`) | |
-| subject_id | text | NN | User UUID as text, or the salted hash of the client IP as hex. **Never a raw IP.** |
+| subject_type | text | NN, CHECK in (`user`,`ip`,`global`) | |
+| subject_id | text | NN | User UUID as text, salted IP hash as hex, or `'global'` for the deployment-wide cap. **Never a raw IP.** |
 | limit_type | text | NN, CHECK in (`question`,`guide`) | |
 | day | date | NN | UTC day |
 | count | int | NN, CHECK ≥ 0 | |
