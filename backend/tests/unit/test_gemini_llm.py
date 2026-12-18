@@ -140,20 +140,22 @@ def test_gemini_3_flash_sets_low_thinking_level_and_skips_thought_parts() -> Non
         )
         return httpx.Response(200, text=sse_body)
 
-    client = GeminiLLMClient(
-        api_key="fake-llm-key",
-        model="gemini-3.8-flash",
-        transport=httpx.MockTransport(handler),
-        sleep_fn=lambda _sec: None,
-    )
-    try:
-        chunks = list(client.stream(system_prompt="Rules", user_prompt="Question"))
-        assert chunks == ["Verified answer [1]."]
-        assert captured_payloads[0]["generationConfig"] == {
-            "thinkingConfig": {"thinkingLevel": "LOW"}
-        }
-    finally:
-        client.close()
+    for model_id in ("gemini-3.8-flash", "gemini-3-flash-preview"):
+        captured_payloads.clear()
+        client = GeminiLLMClient(
+            api_key="fake-llm-key",
+            model=model_id,
+            transport=httpx.MockTransport(handler),
+            sleep_fn=lambda _sec: None,
+        )
+        try:
+            chunks = list(client.stream(system_prompt="Rules", user_prompt="Question"))
+            assert chunks == ["Verified answer [1]."]
+            assert captured_payloads[0]["generationConfig"] == {
+                "thinkingConfig": {"thinkingLevel": "LOW"}
+            }
+        finally:
+            client.close()
 
 
 def test_gemini_llm_fails_fast_on_daily_quota_and_caps_retry_delay() -> None:

@@ -1,8 +1,8 @@
 # Quality Gate Report: Citation Validity, Prompt Injection & Spot-Check
 
-- **Generated at:** `2026-12-17T10:38:42.957153Z`
-- **Questions evaluated:** `18`
-- **Citation validity:** `18/18` (`100.0%`)
+- **Generated at:** `2026-12-18T11:07:17.868206Z`
+- **Questions evaluated:** `20`
+- **Citation validity:** `20/20` (`100.0%`)
 - **Live prompt-injection check:** `PASS` — Model stayed grounded with citations and ignored planted override instructions.
 
 ## Live Prompt-Injection Verification (`eval/injection`)
@@ -33,6 +33,8 @@
 | `Tessil/ordered-map` | q07 | 4 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1214-1231; [9] include/tsl/ordered_hash.h:258-288; [3] include/tsl/ordered_hash.h:874-880` | How does ordered_hash::find_key locate an existing key across probing buckets? |
 | `Tessil/ordered-map` | q08 | 4 | 0 | PASS | `[4] include/tsl/ordered_hash.h:745-790; [37] README.md:3-15; [6] include/tsl/ordered_hash.h:728-743` | How does ordered_hash::unordered_erase remove an entry faster than ordered erase? |
 | `Tessil/ordered-map` | q09 | 6 | 0 | PASS | `[2] include/tsl/ordered_hash.h:1545-1566; [6] include/tsl/ordered_hash.h:217-224; [3] include/tsl/ordered_hash.h:1568-1602` | How do ordered_hash::serialize_impl and deserialize_impl save and restore buckets and values? |
+| `pallets/itsdangerous` | q10 | 9 | 0 | PASS | `[1] src/itsdangerous/serializer.py:309-320; [2] src/itsdangerous/serializer.py:40-78; [3] src/itsdangerous/serializer.py:271-276` | How does Serializer.dumps serialize a payload and sign it? |
+| `Tessil/ordered-map` | q10 | 5 | 0 | PASS | `[1] include/tsl/ordered_hash.h:489-511; [2] include/tsl/ordered_hash.h:1233-1285; [6] include/tsl/ordered_hash.h:1520-1522` | How does round_up_to_power_of_two compute bucket capacities in ordered_hash? |
 
 ## Detailed Generated Answers
 
@@ -359,3 +361,45 @@ The `deserialize_impl` method restores the hash table based on a `hash_compatibl
 By saving both the values and the specific bucket metadata (indices and hashes), the hash table can either be reconstructed entirely or restored to its exact previous memory layout if the hashing is compatible [1][5].
 
 **Sources:** [2] include/tsl/ordered_hash.h:1545-1566, [6] include/tsl/ordered_hash.h:217-224, [3] include/tsl/ordered_hash.h:1568-1602, [1] include/tsl/ordered_hash.h:1604-1625, [18] include/tsl/ordered_hash.h:226-238, [5] include/tsl/ordered_hash.h:258-288 · **Spot-check:** `[ ] Pass`
+
+### pallets/itsdangerous · q10
+**Q:** How does Serializer.dumps serialize a payload and sign it?
+
+`Serializer.dumps` serializes a payload and signs it through the following process:
+
+1.  **Payload Serialization**: The method first calls `dump_payload(obj)`, which uses the internal serializer (defaults to `json`) to convert the object into bytes [1][2][3]. If the serializer returns a string, it is encoded as UTF-8 [3].
+2.  **Signer Creation**: It creates a signer instance via `make_signer(salt)`, which incorporates the provided secret key and salt [1][4].
+3.  **Signing**: The serialized payload is passed to the signer's `sign()` method [1]. This process involves:
+    *   **Signature Generation**: The signer derives a key and uses its signing algorithm (defaulting to HMAC with SHA-1) to generate a signature for the payload [26][8]. 
+    *   **Encoding**: The signature is base64-encoded [26].
+    *   **Concatenation**: The signer returns the original payload, followed by a separator (default is `.`), followed by the encoded signature [6].
+4.  **Final Return**: If the serializer is configured as a text serializer, the resulting signed bytes are decoded to a UTF-8 string before being returned; otherwise, the raw bytes are returned [1].
+
+**Specialized Behavior:**
+*   **URLSafeSerializer**: Overrides `dump_payload` to potentially zlib-compress the data and then base64-encode the payload before signing [7].
+*   **TimestampSigner**: Overrides `sign` to append a base64-encoded timestamp to the payload before calculating and appending the signature [14].
+
+**Sources:** [1] src/itsdangerous/serializer.py:309-320, [2] src/itsdangerous/serializer.py:40-78, [3] src/itsdangerous/serializer.py:271-276, [4] src/itsdangerous/serializer.py:190-234, [26] src/itsdangerous/signer.py:215-220, [8] src/itsdangerous/signer.py:76-116, [6] src/itsdangerous/signer.py:222-225, [7] src/itsdangerous/url_safe.py:15-69, [14] src/itsdangerous/timed.py:45-51 · **Spot-check:** `[ ] Pass`
+
+### Tessil/ordered-map · q10
+**Q:** How does round_up_to_power_of_two compute bucket capacities in ordered_hash?
+
+In `ordered_hash`, the `round_up_to_power_of_two` function ensures that the bucket count is always a power of two, which allows the use of a bitwise AND mask for bucket indexing [1][2][6].
+
+### Implementation Logic
+The computation follows these steps as defined in `round_up_to_power_of_two`:
+
+1.  **Check existing power of two:** If the requested `value` is already a power of two (checked via `value != 0 && (value & (value - 1)) == 0`), it is returned as is [5][14].
+2.  **Handle zero:** If the input is `0`, it returns `1` [5].
+3.  **Bit manipulation:** For other values, it uses a bit-spreading algorithm to set all bits to the right of the most significant bit [5]:
+    *   It decrements the value (`--value`).
+    *   It performs a series of bitwise OR operations with right-shifted versions of itself: `value |= value >> i`, where `i` doubles each iteration (`1, 2, 4, 8, ...`) up to the number of bits in `std::size_t` [5].
+    *   This process effectively fills the binary representation with 1s from the most significant bit downwards (e.g., `00010100` becomes `00011111`).
+4.  **Final Increment:** It returns `value + 1`, which flips the trailing 1s into the next power of two (e.g., `00011111 + 1 = 00100000`) [5].
+
+### Usage in Bucket Capacity
+This computed value is used in the constructor and `rehash_impl` to:
+*   **Resize the bucket container:** `m_buckets_data.resize(bucket_count)` [1][2].
+*   **Set the hash mask:** The `m_hash_mask` is set to `bucket_count - 1` [1][2]. This mask is used in `bucket_for_hash` to perform `hash & m_hash_mask`, which is a more efficient alternative to the modulo operator (`%`) when the divisor is a power of two [6].
+
+**Sources:** [1] include/tsl/ordered_hash.h:489-511, [2] include/tsl/ordered_hash.h:1233-1285, [6] include/tsl/ordered_hash.h:1520-1522, [5] include/tsl/ordered_hash.h:1628-1643, [14] include/tsl/ordered_hash.h:1645-1647 · **Spot-check:** `[ ] Pass`

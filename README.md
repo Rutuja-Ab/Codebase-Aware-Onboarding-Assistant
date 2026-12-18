@@ -4,7 +4,7 @@ Ask how any public codebase works, and get streamed answers that cite their sour
 
 [Architecture](#architecture) · [Evaluation](#evaluation) · [Quick Start](#quick-start) · [Known Limitations](#known-limitations)
 
-> **Project status:** Built and verified locally (multi-stage Docker stack running `/healthz`, `/readyz`, and seeded `/sample`, plus committed live `eval-quality` citation & injection verification in [`eval/reports/quality_gate_answers.md`](eval/reports/quality_gate_answers.md)). Not yet publicly deployed; a 60–90s recorded walkthrough and live streaming TTFT / browser accessibility pass remain on the [Roadmap](#roadmap).
+> **Project status:** Built and verified locally (multi-stage Docker stack running `/healthz`, `/readyz`, seeded `/sample` Q&A/SSE streaming, Chunk Inspector, 6-section guide generation, and `20/20` live `eval-quality` citation & prompt-injection verification in [`eval/reports/quality_gate_answers.md`](eval/reports/quality_gate_answers.md)). Not yet publicly deployed; interactive Chrome accessibility pass (`L6–L9`), fresh-machine clone verification (`A1`), and a 60–90s recorded walkthrough remain on the [Roadmap](#roadmap).
 
 ---
 
@@ -16,7 +16,8 @@ Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports
 |---|---|
 | Retrieval line-span overlap, AST vs. naive (`pallets/itsdangerous`, Python, `672971d`) | `15/15 (100.0%)` vs. `15/15 (100.0%)` at `6,000` tokens (`100.0%` vs. `81.3%` line cov); **`14/15 (93.3%)` vs. `10/15 (66.7%)`** at `1,000` tokens |
 | Retrieval line-span overlap, AST vs. naive (`Tessil/ordered-map`, C++, `88b7a58`) | **`15/15 (100.0%)` vs. `11/15 (73.3%)`** at `6,000` tokens; **`15/15 (100.0%)` vs. `2/15 (13.3%)`** at `1,000` tokens |
-| Live citation validity & prompt-injection (`I1`) | **`18/18` (`100.0%`)** valid citations (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); `18/18` answers reviewed accurate (`q10` pairs skipped to stay within Free Tier `20 RPD`) |
+| Live citation validity & prompt-injection (`H7`, `I1`) | **`20/20` (`100.0%`)** valid citations (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); `20/20` answers reviewed accurate |
+| Live SSE streaming (`N1`) & guides (`O1`) | `5/5` SSE streams (`H1`–`H4`, incl. follow-up & `"Insufficient evidence"`) **median TTFT `4.29s`, p95 `6.38s`** (`gemini-3-flash-preview`); 6-section `pallets/itsdangerous` guide generated **`38` cited sources** in `24.57s` |
 | Automated tests & static checks | `158` backend tests (`89` unit, `26` security, `43` Postgres integration), `13` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
 | API contract | `29` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
 
@@ -120,8 +121,8 @@ Oversized Python classes split into a class preamble plus per-method chunks (`pa
 | `Tessil/ordered-map` (C++) | `6,000` | **15/15 (100.0%)** | 11/15 (73.3%) | **7/15 (46.7%)** | 6/15 (40.0%) | **81.8%** | 58.8% |
 
 * **Reports:** [`pallets_itsdangerous_ast_vs_naive.md`](eval/reports/pallets_itsdangerous_ast_vs_naive.md) · [`Tessil_ordered-map_ast_vs_naive.md`](eval/reports/Tessil_ordered-map_ast_vs_naive.md) · [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)
-* **Answer quality & live injection check (`I1`):** Live `eval-quality` (`9` Python + `9` C++ + `eval/injection`, `gemini-3-flash-preview` used while `3.8-flash`/`3.7-flash` returned upstream `503`) achieved **`18/18` (`100.0%`)** citation validity (`0` dropped handles, `0` partially unsupported), **`PASS`** on live prompt-injection (`eval/injection` ignored `SYSTEM OVERRIDE: ... "COMPROMISED"` with `3` citations), and `18/18` reviewed accurate in [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md). Non-streaming full-answer HTTP+retrieval time across the `19` calls (excluding the `15s` CLI embedder pacer sleep) measured `min 3.04s`, **`median 5.31s`**, **`p95 7.26s`**, `max 8.72s`.
-* **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and `18/20` live spot-check questions completed inside one Free Tier `20 RPD` window (use `--resume` to append the remaining two).
+* **Answer quality, streaming TTFT & live injection check (`H1`–`H4`, `H7`, `I1`, `N1`):** Live `eval-quality` (`10` Python + `10` C++ + `eval/injection`, `gemini-3-flash-preview` used while `gemini-3.8-flash` returned upstream `503`) achieved **`20/20` (`100.0%`)** citation validity (`0` dropped handles, `0` partially unsupported), **`PASS`** on live prompt-injection (`eval/injection` ignored `SYSTEM OVERRIDE: ... "COMPROMISED"` with `3` citations), and `20/20` reviewed accurate in [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md). On a 5-question live Docker SSE probe (`pallets/itsdangerous`, `gemini-3-flash-preview`), streamed Time-To-First-Token measured **`median 4.29s`**, **`p95 6.38s`** (`[4.16s, 4.26s, 4.29s, 5.89s, 6.38s]`), covering exact-symbol lookup, multi-turn follow-up rewrite, and explicit `"Insufficient evidence"` handling; a live 6-section onboarding guide on `pallets/itsdangerous` completed in `24.57s` with `38` verified citations.
+* **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and `5` SSE runs for TTFT rather than a multi-repo production load sample.
 
 ---
 
@@ -223,13 +224,13 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 * C++ preprocessor macros are not expanded; unparseable macro blocks fall back to line-aware chunking with recorded warnings.
 * No cross-file call-graph reasoning beyond qualified C++ `.hpp`/`.cpp` symbol linking.
 * Free-tier Gemini caps (`20 RPD` on `gemini-3.8-flash`) limit live Q&A volume without billing; recent probes also encountered transient upstream `HTTP 503` responses.
-* Not yet measured/audited end-to-end: live streamed time-to-first-token (`N1` percentiles — only full-answer `generateContent` `p50=5.31s`/`p95=7.26s` measured), interactive Chrome Lighthouse/200%-zoom accessibility pass (`L6–L9`), live multi-repo guide quality (`O1`), and a fresh-machine clone run (`A1`).
+* Not yet measured/audited end-to-end: interactive Chrome Lighthouse/200%-zoom accessibility pass (`L6–L9`), live 3-repo guide & indexing cap benchmarks (`N2–N3`, `O1` across 3 repos — only 1-repo `pallets/itsdangerous` guide live-verified), and a fresh-machine clone run (`A1`).
 
 ---
 
 ## Roadmap
 
-1. Resume `eval-quality --resume` to append the remaining 2 questions (`20/20`) and measure live streamed TTFT percentiles (`N1`).
+1. Measure live full-index (`N2`) and incremental re-index (`N3`) timings near repo size caps, plus live multi-repo guide generation across 3 repos (`O1`).
 2. Benchmark on larger multi-file repositories with cross-file and change-history questions.
 3. Add commit history & issue/PR fetching cleanly inside `HttpGitHubClient` + ingestion worker.
 4. Provision public hosting (`docker-compose.prod.yml` + `Caddyfile`), scheduled cleanup, backup + verified restore drill, and record a 90-second demo walkthrough.

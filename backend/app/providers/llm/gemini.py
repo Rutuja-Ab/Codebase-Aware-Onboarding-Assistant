@@ -240,7 +240,7 @@ def _build_payload(
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
     }
-    if model.startswith("gemini-3.") and "tts" not in model:
+    if (model.startswith("gemini-3.") or model.startswith("gemini-3-")) and "tts" not in model:
         # Keep Time-To-First-Token low on Gemini 3.x reasoning Flash models.
         payload["generationConfig"] = {"thinkingConfig": {"thinkingLevel": "LOW"}}
     return payload
