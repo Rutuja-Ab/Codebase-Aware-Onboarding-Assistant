@@ -158,31 +158,6 @@ def create_app(
     ) -> Response:
         request_id = _resolve_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = request_id
-        probe_ip = request.headers.get("X-Probe-Client-Ip")
-        if probe_ip and request.url.path == "/api/v1/usage":
-            xff_parts = [
-                p.strip()
-                for p in (request.headers.get("X-Forwarded-For") or "").split(",")
-                if p.strip()
-            ]
-            hops_from_right = [
-                len(xff_parts) - idx for idx, p in enumerate(xff_parts) if p == probe_ip.strip()
-            ]
-            logger.info(
-                "Proxy hop probe count=%s right_offsets=%s cf=%s true_client=%s remote=%s proto=%s",
-                len(xff_parts),
-                hops_from_right,
-                request.headers.get("CF-Connecting-IP") == probe_ip.strip(),
-                request.headers.get("True-Client-IP") == probe_ip.strip(),
-                (request.client.host if request.client is not None else None) == probe_ip.strip(),
-                len(
-                    [
-                        p.strip()
-                        for p in (request.headers.get("X-Forwarded-Proto") or "").split(",")
-                        if p.strip()
-                    ]
-                ),
-            )
         token = set_request_id(request_id)
         started = time.perf_counter()
         try:

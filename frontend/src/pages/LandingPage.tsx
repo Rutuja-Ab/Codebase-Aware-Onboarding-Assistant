@@ -249,7 +249,9 @@ export function LandingPage() {
             gap: "12px",
           }}
         >
-          <span>Public GitHub repositories only.</span>
+          <span>
+            Public GitHub repositories only. Free hosting: the first load may take about a minute.
+          </span>
           <button
             type="button"
             className="btn btn--ghost btn--sm"
