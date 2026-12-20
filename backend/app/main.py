@@ -79,7 +79,8 @@ def create_app(
         max_overflow=resolved_settings.db_max_overflow,
         ssl_require=resolved_settings.db_ssl_require,
     )
-    verify_startup_embedding_dimension(engine, resolved_settings.embedding_dim)
+    if not resolved_settings.run_worker_in_process:
+        verify_startup_embedding_dimension(engine, resolved_settings.embedding_dim)
     effective_readiness_check = readiness_check or (
         lambda: check_database_readiness(engine, resolved_settings.embedding_dim)
     )

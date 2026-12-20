@@ -21,7 +21,7 @@ from app.providers.github.base import GitHubClient
 from app.providers.github.http import HttpGitHubClient
 from app.providers.llm.base import LLMClient
 from app.providers.llm.gemini import GeminiLLMClient
-from app.repositories.jobs import recover_stale_running_jobs
+from app.repositories.jobs import has_pending_jobs, recover_stale_running_jobs
 from app.services.guides.service import process_next_guide_job
 from app.services.ingestion.pipeline import process_next_queued_job
 from app.services.repos.maintenance import LazyCleanupCoordinator
@@ -183,6 +183,20 @@ class InProcessWorker:
                         self._session_factory,
                         interval_hours=self._settings.cleanup_interval_hours,
                     )
+                continue
+
+            queue_has_pending = False
+            try:
+                with self._session_factory() as check_session:
+                    queue_has_pending = has_pending_jobs(check_session)
+            except Exception:
+                logger.warning("Pending job check failed; backing off", exc_info=True)
+                queue_has_pending = True
+
+            if not queue_has_pending:
+                # Park with zero DB queries until an API enqueue calls wake() or shutdown.
+                self._wake_event.wait()
+                idle_streak = 0
                 continue
 
             delay = compute_idle_backoff_seconds(

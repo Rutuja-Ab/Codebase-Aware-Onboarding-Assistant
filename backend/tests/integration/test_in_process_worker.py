@@ -1,6 +1,7 @@
 """Integration tests for optional in-process worker lifecycle, wakeups, and lease recovery."""
 
 import os
+import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -22,7 +23,7 @@ from app.providers.github.base import RepoMetadata
 from app.providers.github.fake import FakeGitHubClient, FakeRepoFixture
 from app.providers.github.oauth import FakeGitHubOAuthClient, OAuthUserProfile
 from app.providers.llm.fake import FakeLLMClient
-from app.worker.__main__ import compute_idle_backoff_seconds
+from app.worker.__main__ import InProcessWorker, compute_idle_backoff_seconds
 
 _CSRF_HEADERS = {
     "X-Requested-By": "web-app",
@@ -209,4 +210,59 @@ def test_in_process_worker_runs_jobs_and_recovers_expired_lease() -> None:
         with session_factory() as cleanup:
             cleanup.execute(delete(User).where(User.github_id == github_id))
             cleanup.commit()
+        engine.dispose()
+
+
+def test_in_process_worker_parks_without_polling_db_until_woken(
+    monkeypatch: object,
+) -> None:
+    db_url = _db_url()
+    engine = create_db_engine(db_url)
+    session_factory = create_session_factory(engine)
+    settings = load_settings(
+        env={
+            "APP_ENV": "test",
+            "APP_BASE_URL": "http://localhost:8000",
+            "DATABASE_URL": db_url,
+            "SESSION_SECRET": "test-session-secret",
+            "RUN_WORKER_IN_PROCESS": "true",
+            "WORKER_POLL_SECONDS": "0.02",
+        }
+    )
+
+    calls = 0
+    first_done = threading.Event()
+    second_done = threading.Event()
+
+    def _fake_cycle(*_args: object, **_kwargs: object) -> bool:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            first_done.set()
+        elif calls >= 2:
+            second_done.set()
+        return False
+
+    monkeypatch.setattr("app.worker.__main__.run_worker_cycle", _fake_cycle)  # type: ignore[attr-defined]
+    monkeypatch.setattr("app.worker.__main__.has_pending_jobs", lambda _sess: False)  # type: ignore[attr-defined]
+
+    worker = InProcessWorker(
+        session_factory,
+        settings=settings,
+        github=FakeGitHubClient({}),
+        embedder=FakeEmbeddingClient(),
+        llm=FakeLLMClient(),
+    )
+    worker.start()
+    try:
+        assert first_done.wait(timeout=3.0)
+        # Even across 10x the 20ms poll interval, an empty queue stays parked at 1 call.
+        time.sleep(0.2)
+        assert calls == 1
+
+        worker.wake()
+        assert second_done.wait(timeout=3.0)
+        assert calls == 2
+    finally:
+        worker.stop()
         engine.dispose()

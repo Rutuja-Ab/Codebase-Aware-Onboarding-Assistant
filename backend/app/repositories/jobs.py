@@ -177,6 +177,16 @@ def has_active_job_for_repo(session: Session, *, repo_id: uuid.UUID) -> bool:
     return get_active_job_for_repo(session, repo_id=repo_id) is not None
 
 
+def has_pending_jobs(session: Session) -> bool:
+    """Return True if any queued or running job exists across all repositories."""
+    stmt = (
+        select(Job.id)
+        .where(Job.status.in_([JobStatus.QUEUED.value, JobStatus.RUNNING.value]))
+        .limit(1)
+    )
+    return session.scalar(stmt) is not None
+
+
 def get_active_job_for_repo(session: Session, *, repo_id: uuid.UUID) -> Job | None:
     """Return the active queued or running job for repo_id, if one exists."""
     stmt = (
