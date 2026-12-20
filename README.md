@@ -214,7 +214,7 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 
 * **Live public deployment:** Hosted on Render Free Web Service (`https://codetrace-n8nc.onrender.com`) backed by Neon Free PostgreSQL (`pgvector` + `pg_trgm`) using `RUN_WORKER_IN_PROCESS=true`, `CLEANUP_INTERVAL_HOURS=6`, `TRUSTED_PROXY_HOPS=3`, `MAX_GLOBAL_QUESTIONS_PER_DAY=18`, and `/healthz` health checks so Neon can auto-suspend cleanly. **Free hosting: the first load may take about a minute** after idle sleep.
 * **Production Compose config:** [`backend/Dockerfile`](backend/Dockerfile), [`docker-compose.prod.yml`](docker-compose.prod.yml), and [`Caddyfile`](Caddyfile) also support single-VPS Caddy deployments (`80`/`443` only, log rotation `10m` × `3`, `DATABASE_URL` derived from `POSTGRES_PASSWORD`), verified locally via `docker compose up -d --build`.
-* **Operational notes & gaps:** Connects as a single DB owner role rather than split `migrator`/`app` DB roles (`docs/DATABASE.md §7`); weekly Neon `pg_dump` backups + local restore drill (`docs/DATABASE.md §14`) are manual laptop operations rather than an automated off-host cloud cron.
+* **Operational notes & gaps:** Connects as a single DB owner role rather than split `migrator`/`app` DB roles (`docs/DATABASE.md §7`); initial Neon `pg_dump` (`pgvector/pgvector:pg18`) and scratch `pg_restore` drill (`208/208` published chunks) passed locally (`docs/DATABASE.md §14`), with ongoing weekly backups run manually from laptop.
 
 ---
 
