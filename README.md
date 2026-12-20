@@ -254,7 +254,7 @@ Specified first across product, architecture, database, API, and design document
 
 ## License
 
-No license file has been added to this repository yet. Add a `LICENSE` file before public distribution.
+Licensed under the [MIT License](LICENSE).
 
 ---
 
