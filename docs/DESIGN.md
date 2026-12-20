@@ -289,7 +289,7 @@ Copy tone: plain, literal, developer-friendly, no blame, no exclamation marks.
 | Code / Situation | Presentation & Copy |
 |---|---|
 | Invalid repo URL (`S3`) | Inline error under URL field: `"Enter a valid public GitHub repository URL, such as https://github.com/owner/repository."` |
-| `quota_exceeded` | Warning alert: `"You've used all {limit} questions for today. Quota resets at {time}."` |
+| `quota_exceeded` | Warning alert: `"You've used all {limit} questions for today. Quota resets at {time}."` For global demo exhaustion (`global_question`): `"Demo daily limit reached (resets at {time}). Watch the walkthrough video in the repository README or check back after reset."` |
 | `repo_limit_reached` | Inline alert: `"You've reached the limit of {n} repositories. Delete one to add another."` |
 | `reindex_cooldown` | Helper/alert: `"This repository was re-indexed recently. You can re-index again in {time}."` |
 | `llm_unavailable` / `upstream_timeout` | Inline alert in thread with **Try again**: `"The answer service didn't respond. Try again."` |

@@ -44,6 +44,7 @@ def build_auth_router() -> APIRouter:
 
     @router.get("/auth/github/login")
     def github_login(
+        request: Request,
         settings: SettingsDep,
         oauth_client: OAuthClientDep,
         return_to: str | None = None,
@@ -61,7 +62,7 @@ def build_auth_router() -> APIRouter:
             value=signed_cookie,
             max_age=_OAUTH_STATE_TTL_SECONDS,
             httponly=True,
-            secure=cookie_secure_flag(settings),
+            secure=cookie_secure_flag(settings, request),
             samesite="lax",
             path="/",
         )
@@ -77,7 +78,7 @@ def build_auth_router() -> APIRouter:
         state: str | None = None,
         error: str | None = None,
     ) -> RedirectResponse:
-        secure = cookie_secure_flag(settings)
+        secure = cookie_secure_flag(settings, request)
         secret = get_session_secret(settings)
         encryptor = get_token_encryptor(settings)
 
@@ -147,7 +148,7 @@ def build_auth_router() -> APIRouter:
         response.delete_cookie(
             key=SESSION_COOKIE_NAME,
             path="/",
-            secure=cookie_secure_flag(settings),
+            secure=cookie_secure_flag(settings, request),
             samesite="lax",
         )
         return response

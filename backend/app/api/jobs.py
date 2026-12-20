@@ -2,9 +2,9 @@
 
 import uuid
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Request, Response, status
 
-from app.api.dependencies import CallerIdentityDep, DbSessionDep
+from app.api.dependencies import CallerIdentityDep, DbSessionDep, wake_in_process_worker
 from app.schemas.repos import JobResponse
 from app.services.repos.service import cancel_job, get_job_detail, retry_job
 
@@ -42,12 +42,14 @@ def build_jobs_router() -> APIRouter:
     )
     def retry_failed_job(
         job_id: uuid.UUID,
+        request: Request,
         response: Response,
         caller: CallerIdentityDep,
         db: DbSessionDep,
     ) -> JobResponse:
         new_job = retry_job(db, caller=caller, job_id=job_id)
         db.commit()
+        wake_in_process_worker(request)
         response.headers["Location"] = f"/api/v1/jobs/{new_job.id}"
         return JobResponse(job=new_job)
 

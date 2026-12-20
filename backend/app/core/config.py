@@ -38,6 +38,9 @@ class Settings(BaseModel):
 
     # Database
     database_url: str
+    db_pool_size: int = Field(default=5, gt=0)
+    db_max_overflow: int = Field(default=5, ge=0)
+    db_ssl_require: bool = False
 
     # Secrets (required in prod; optional in dev/test before auth/provider phases)
     session_secret: str | None = None
@@ -103,6 +106,9 @@ class Settings(BaseModel):
     cpp_extensions: str = ".h,.hpp,.cpp,.cc,.cxx"
 
     # Worker
+    run_worker_in_process: bool = False
+    worker_poll_seconds: float = Field(default=5.0, gt=0)
+    cleanup_interval_hours: int = Field(default=6, ge=0)
     worker_concurrency: int = Field(default=1, gt=0)
     job_lease_seconds: int = Field(default=300, gt=0)
 

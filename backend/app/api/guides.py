@@ -2,9 +2,14 @@
 
 import uuid
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Request, Response, status
 
-from app.api.dependencies import CallerIdentityDep, DbSessionDep, SettingsDep
+from app.api.dependencies import (
+    CallerIdentityDep,
+    DbSessionDep,
+    SettingsDep,
+    wake_in_process_worker,
+)
 from app.schemas.guides import CreateGuideResponse, GuideDetailResponse, GuideListResponse
 from app.services.guides.service import (
     build_guide_markdown_download,
@@ -25,6 +30,7 @@ def build_guides_router() -> APIRouter:
     )
     def create_guide_endpoint(
         repo_id: uuid.UUID,
+        request: Request,
         response: Response,
         caller: CallerIdentityDep,
         db: DbSessionDep,
@@ -37,6 +43,7 @@ def build_guides_router() -> APIRouter:
             max_guides_per_day=settings.max_guides_per_day,
         )
         db.commit()
+        wake_in_process_worker(request)
         response.headers["Location"] = f"/api/v1/jobs/{created.job.id}"
         return created
 

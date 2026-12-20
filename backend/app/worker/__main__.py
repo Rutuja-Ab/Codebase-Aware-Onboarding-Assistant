@@ -4,6 +4,7 @@ import logging
 import os
 import signal
 import socket
+import threading
 import time
 from datetime import UTC, datetime
 from types import FrameType
@@ -23,8 +24,174 @@ from app.providers.llm.gemini import GeminiLLMClient
 from app.repositories.jobs import recover_stale_running_jobs
 from app.services.guides.service import process_next_guide_job
 from app.services.ingestion.pipeline import process_next_queued_job
+from app.services.repos.maintenance import LazyCleanupCoordinator
 
 logger = logging.getLogger(__name__)
+_DEFAULT_MAX_IDLE_BACKOFF_SECONDS = 360.0
+
+
+def compute_idle_backoff_seconds(
+    *,
+    poll_seconds: float,
+    idle_streak: int,
+    max_seconds: float = _DEFAULT_MAX_IDLE_BACKOFF_SECONDS,
+) -> float:
+    """Compute bounded exponential idle sleep so sleeping DBs like Neon can suspend."""
+    base = max(0.05, float(poll_seconds))
+    exponent = max(0, min(idle_streak, 10))
+    return float(min(max_seconds, base * float(2**exponent)))
+
+
+class InProcessWorker:
+    """Optional background worker thread running inside the FastAPI process (Render free tier)."""
+
+    def __init__(
+        self,
+        session_factory: sessionmaker[Session],
+        *,
+        settings: Settings,
+        github: GitHubClient | None = None,
+        embedder: EmbeddingClient | None = None,
+        llm: LLMClient | None = None,
+        worker_id: str | None = None,
+        max_backoff_seconds: float = _DEFAULT_MAX_IDLE_BACKOFF_SECONDS,
+        cleanup_coordinator: LazyCleanupCoordinator | None = None,
+    ) -> None:
+        self._session_factory = session_factory
+        self._settings = settings
+        self._injected_github = github
+        self._injected_embedder = embedder
+        self._injected_llm = llm
+        self._cleanup_coordinator = cleanup_coordinator
+        self._github: GitHubClient | None = None
+        self._embedder: EmbeddingClient | None = None
+        self._llm: LLMClient | None = None
+        self._owns_github = False
+        self._owns_embedder = False
+        self._owns_llm = False
+        self._worker_id = worker_id or f"{socket.gethostname()}-{os.getpid()}-inproc"
+        self._max_backoff_seconds = max_backoff_seconds
+        self._stop_event = threading.Event()
+        self._wake_event = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        """Initialize provider clients (when needed) and launch the daemon polling thread."""
+        if self._thread is not None and self._thread.is_alive():
+            return
+
+        if self._injected_github is not None:
+            self._github = self._injected_github
+        else:
+            self._github = HttpGitHubClient(
+                token=self._settings.github_server_token,
+                api_version=self._settings.github_api_version,
+            )
+            self._owns_github = True
+
+        if self._injected_embedder is not None:
+            self._embedder = self._injected_embedder
+        else:
+            if not self._settings.embedding_api_key:
+                raise RuntimeError("EMBEDDING_API_KEY must be set to run worker in process.")
+            self._embedder = GeminiEmbeddingClient(
+                api_key=self._settings.embedding_api_key,
+                model=self._settings.embedding_model,
+                dimension=self._settings.embedding_dim,
+                batch_size=min(self._settings.embed_batch_size, 100),
+                max_retries=self._settings.embed_max_retries,
+            )
+            self._owns_embedder = True
+
+        if self._injected_llm is not None:
+            self._llm = self._injected_llm
+        elif self._settings.llm_api_key:
+            self._llm = GeminiLLMClient(
+                api_key=self._settings.llm_api_key,
+                model=self._settings.llm_model or "gemini-3.8-flash",
+                timeout_seconds=max(float(self._settings.llm_timeout_seconds), 60.0),
+                max_retries=self._settings.llm_max_retries,
+                max_concurrency=self._settings.llm_max_concurrency,
+            )
+            self._owns_llm = True
+
+        self._stop_event.clear()
+        self._wake_event.clear()
+        self._thread = threading.Thread(
+            target=self._run_loop,
+            name="codetrace-in-process-worker",
+            daemon=True,
+        )
+        self._thread.start()
+        logger.info("In-process worker started", extra={"worker_id": self._worker_id})
+
+    def wake(self) -> None:
+        """Signal the worker thread to check the queue immediately."""
+        self._wake_event.set()
+
+    def stop(self, *, timeout_seconds: float = 5.0) -> None:
+        """Signal graceful stop, join the thread, and close any owned HTTP clients."""
+        self._stop_event.set()
+        self._wake_event.set()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=timeout_seconds)
+        self._thread = None
+
+        if self._owns_github and self._github is not None:
+            close_fn = getattr(self._github, "close", None)
+            if callable(close_fn):
+                close_fn()
+        if self._owns_embedder and self._embedder is not None:
+            close_fn = getattr(self._embedder, "close", None)
+            if callable(close_fn):
+                close_fn()
+        if self._owns_llm and self._llm is not None:
+            close_fn = getattr(self._llm, "close", None)
+            if callable(close_fn):
+                close_fn()
+        logger.info("In-process worker stopped", extra={"worker_id": self._worker_id})
+
+    def _run_loop(self) -> None:
+        assert self._github is not None
+        assert self._embedder is not None
+        idle_streak = 0
+        while not self._stop_event.is_set():
+            self._wake_event.clear()
+            worked = False
+            try:
+                worked = run_worker_cycle(
+                    self._session_factory,
+                    worker_id=self._worker_id,
+                    github=self._github,
+                    embedder=self._embedder,
+                    llm=self._llm,
+                    settings=self._settings,
+                )
+            except Exception:
+                logger.exception(
+                    "In-process worker cycle failed; backing off",
+                    extra={"worker_id": self._worker_id},
+                )
+
+            if self._stop_event.is_set():
+                break
+
+            if worked:
+                idle_streak = 0
+                if self._cleanup_coordinator is not None:
+                    self._cleanup_coordinator.run_if_due(
+                        self._session_factory,
+                        interval_hours=self._settings.cleanup_interval_hours,
+                    )
+                continue
+
+            delay = compute_idle_backoff_seconds(
+                poll_seconds=float(self._settings.worker_poll_seconds),
+                idle_streak=idle_streak,
+                max_seconds=self._max_backoff_seconds,
+            )
+            idle_streak += 1
+            self._wake_event.wait(timeout=delay)
 
 
 def run_worker_cycle(
@@ -90,7 +257,12 @@ def main() -> None:
     if not settings.embedding_api_key:
         raise RuntimeError("EMBEDDING_API_KEY must be set to run the worker process.")
 
-    engine = create_db_engine(settings.database_url)
+    engine = create_db_engine(
+        settings.database_url,
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
+        ssl_require=settings.db_ssl_require,
+    )
     verify_startup_embedding_dimension(engine, settings.embedding_dim)
     session_factory = create_session_factory(engine)
 

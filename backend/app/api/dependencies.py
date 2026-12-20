@@ -8,7 +8,13 @@ from sqlalchemy.orm import Session
 
 from app.core.config import AppEnv, Settings
 from app.core.errors import ErrorCode, ServiceUnavailableError
-from app.core.security import TokenEncryptor, extract_client_ip, hash_client_ip
+from app.core.security import (
+    TokenEncryptor,
+    extract_client_ip,
+    extract_request_scheme,
+    hash_client_ip,
+)
+from app.db.session import open_session_with_retry
 from app.providers.embeddings.base import EmbeddingClient
 from app.providers.embeddings.gemini import GeminiEmbeddingClient
 from app.providers.github.base import GitHubClient
@@ -30,10 +36,13 @@ def get_settings(request: Request) -> Settings:
 
 
 def get_db_session(request: Request) -> Generator[Session, None, None]:
-    """Yield a SQLAlchemy Session per HTTP request, closing cleanly on exit."""
+    """Yield a SQLAlchemy Session per HTTP request, retrying once on dropped idle sockets."""
     session_factory = request.app.state.session_factory
-    with session_factory() as session:
+    session = open_session_with_retry(session_factory)
+    try:
         yield session
+    finally:
+        session.close()
 
 
 def get_caller_identity(
@@ -139,9 +148,18 @@ def get_github_client_for_caller(
     )
 
 
-def cookie_secure_flag(settings: Settings) -> bool:
-    """Set Secure cookies in production (HTTPS)."""
-    return settings.app_env == AppEnv.PROD
+def cookie_secure_flag(settings: Settings, request: Request | None = None) -> bool:
+    """Set Secure cookies in prod or when the trusted proxy reports HTTPS."""
+    if settings.app_env == AppEnv.PROD:
+        return True
+    if request is None:
+        return False
+    scheme = extract_request_scheme(
+        raw_scheme=request.url.scheme,
+        x_forwarded_proto=request.headers.get("X-Forwarded-Proto"),
+        trusted_proxy_hops=settings.trusted_proxy_hops,
+    )
+    return scheme == "https"
 
 
 def get_embedding_client(request: Request) -> EmbeddingClient:
@@ -194,6 +212,15 @@ def get_llm_client(request: Request) -> LLMClient:
 def get_conversation_tracker(request: Request) -> ConversationTurnTracker:
     """Return the process-wide in-flight conversation tracker."""
     return request.app.state.active_conversations  # type: ignore[no-any-return]
+
+
+def wake_in_process_worker(request: Request) -> None:
+    """Wake the optional in-process worker thread immediately after enqueueing a job."""
+    worker = getattr(request.app.state, "in_process_worker", None)
+    if worker is not None:
+        wake_fn = getattr(worker, "wake", None)
+        if callable(wake_fn):
+            wake_fn()
 
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]

@@ -10,6 +10,7 @@ from app.api.dependencies import (
     DbSessionDep,
     SettingsDep,
     get_github_client_for_caller,
+    wake_in_process_worker,
 )
 from app.schemas.conversations import StarterQuestionsResponse
 from app.schemas.repos import (
@@ -66,6 +67,7 @@ def build_repos_router() -> APIRouter:
                 max_source_mb=settings.max_source_mb,
             )
             db.commit()
+            wake_in_process_worker(request)
             response.headers["Location"] = f"/api/v1/jobs/{created.job.id}"
             return created
         finally:
@@ -107,6 +109,7 @@ def build_repos_router() -> APIRouter:
     )
     def reindex_repo(
         repo_id: uuid.UUID,
+        request: Request,
         response: Response,
         caller: CallerIdentityDep,
         db: DbSessionDep,
@@ -119,6 +122,7 @@ def build_repos_router() -> APIRouter:
             reindex_cooldown_minutes=settings.reindex_cooldown_minutes,
         )
         db.commit()
+        wake_in_process_worker(request)
         response.headers["Location"] = f"/api/v1/jobs/{queued.job.id}"
         return queued
 

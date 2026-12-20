@@ -98,3 +98,13 @@ Apply exactly these, nothing else. Mention each in the task report.
 
 - **Global daily question cap (`MAX_GLOBAL_QUESTIONS_PER_DAY`):** Added an optional deployment-wide daily question quota (`subject_type='global'` in `usage_counters` via Alembic migration `0006_global_usage_subject`) configured to `18` by default in `docker-compose.prod.yml` so live Free-Tier demos (`20 RPD`) degrade cleanly with `429 quota_exceeded` (`details.limit="global_question"`) and walkthrough guidance rather than hitting upstream provider errors. Pre-output failures refund both caller and global counters.
 - **Compose & DB-role documentation:** Added `json-file` container log rotation (`10m` × `3`) to all services in `docker-compose.prod.yml`, kept `POSTGRES_PASSWORD` as the single password source, and documented in `README.md` that production Compose connects as the single `POSTGRES_USER` owner role for demo simplicity rather than separate `migrator`/`app` DB roles (`DATABASE §7`).
+
+---
+
+## 2026-12-20: Optional in-process worker for free-tier single-container hosting
+
+- **Deviation from two-process default (`ARCHITECTURE §2`):** Added `RUN_WORKER_IN_PROCESS` (default `false`) and `WORKER_POLL_SECONDS` (default `5.0`) so free single-container web hosts such as Render Free Web Service (no free background worker tier) can start `InProcessWorker` inside FastAPI's `lifespan`.
+- **Behavior & database-sleep protection:** Reuses `run_worker_cycle` (`FOR UPDATE SKIP LOCKED` claims + `300s` lease recovery), wakes immediately on job enqueue endpoints (`POST /repos`, `/reindex`, `/guides`, `/jobs/{id}/retry`), and uses capped exponential backoff (up to `360s`) when idle so auto-suspending databases like Neon can sleep. Local dev and Docker Compose keep `RUN_WORKER_IN_PROCESS=false`.
+- **Port & trusted proxy handling:** Updated `backend/Dockerfile` to bind `0.0.0.0:${PORT:-8000}`, added `extract_request_scheme` respecting `TRUSTED_PROXY_HOPS` (`X-Forwarded-Proto`) alongside `extract_client_ip`, and passed the resolved request scheme into `cookie_secure_flag`.
+- **Lazy retention cleanup (`CLEANUP_INTERVAL_HOURS`, default `6`):** Added `LazyCleanupCoordinator` triggered asynchronously on non-health HTTP requests and after completed in-process worker jobs so retention sweeps run without an idle DB timer that would keep Neon compute awake.
+- **Neon DB resilience:** Added `DB_POOL_SIZE` (default `5`), `DB_MAX_OVERFLOW` (default `5`), `DB_SSL_REQUIRE` (default `false`), and `open_session_with_retry` (one reconnect retry when an idle database drops a pooled socket at request start).

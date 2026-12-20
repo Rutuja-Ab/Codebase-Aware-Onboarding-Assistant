@@ -213,6 +213,26 @@ def extract_client_ip(
         return fallback
 
 
+def extract_request_scheme(
+    *,
+    raw_scheme: str,
+    x_forwarded_proto: str | None,
+    trusted_proxy_hops: int,
+) -> str:
+    """Resolve http/https scheme from the configured number of trusted reverse-proxy hops."""
+    fallback = "https" if raw_scheme.strip().lower() == "https" else "http"
+    if trusted_proxy_hops <= 0 or not x_forwarded_proto or not x_forwarded_proto.strip():
+        return fallback
+
+    parts = [part.strip().lower() for part in x_forwarded_proto.split(",") if part.strip()]
+    if not parts:
+        return fallback
+
+    idx = max(0, len(parts) - trusted_proxy_hops)
+    candidate = parts[idx]
+    return candidate if candidate in ("http", "https") else fallback
+
+
 def hash_client_ip(*, client_ip: str, salt: str) -> str:
     """Return salted SHA-256 hex digest of client_ip (raw IP is never stored, DATABASE §10)."""
     if not salt or not salt.strip():

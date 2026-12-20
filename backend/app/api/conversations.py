@@ -48,6 +48,7 @@ def build_conversations_router() -> APIRouter:
     )
     def create_conversation_endpoint(
         repo_id: uuid.UUID,
+        request: Request,
         response: Response,
         caller: CallerIdentityDep,
         db: DbSessionDep,
@@ -66,7 +67,7 @@ def build_conversations_router() -> APIRouter:
                 value=new_anon_token,
                 max_age=settings.anon_session_hours * 3600,
                 httponly=True,
-                secure=cookie_secure_flag(settings),
+                secure=cookie_secure_flag(settings, request),
                 samesite="lax",
                 path="/",
             )

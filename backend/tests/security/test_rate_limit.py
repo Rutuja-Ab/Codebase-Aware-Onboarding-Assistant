@@ -10,7 +10,7 @@ from sqlalchemy import delete, select
 
 from app.core.config import load_settings, parse_env_file, resolve_default_env_file
 from app.core.ratelimit import SlidingWindowRateLimiter
-from app.core.security import extract_client_ip, hash_client_ip
+from app.core.security import extract_client_ip, extract_request_scheme, hash_client_ip
 from app.db.session import create_db_engine, create_session_factory
 from app.main import create_app
 from app.models.enums import UsageLimitType, UsageSubjectType
@@ -56,6 +56,30 @@ def test_extract_client_ip_respects_trusted_proxy_hops_and_ignores_spoofing() ->
             trusted_proxy_hops=2,
         )
         == "203.0.113.55"
+    )
+    assert (
+        extract_request_scheme(
+            raw_scheme="http",
+            x_forwarded_proto="https",
+            trusted_proxy_hops=0,
+        )
+        == "http"
+    )
+    assert (
+        extract_request_scheme(
+            raw_scheme="http",
+            x_forwarded_proto="http, https",
+            trusted_proxy_hops=1,
+        )
+        == "https"
+    )
+    assert (
+        extract_request_scheme(
+            raw_scheme="http",
+            x_forwarded_proto="https, http, https",
+            trusted_proxy_hops=2,
+        )
+        == "http"
     )
 
 
@@ -189,3 +213,58 @@ def test_abuse_throttle_returns_429_with_retry_after_and_recovers() -> None:
 
     now += 61.0
     assert client.get("/api/v1/me").status_code == 200
+
+
+def test_forwarded_headers_behind_proxy_hops_and_spoof_resistance() -> None:
+    limiter = SlidingWindowRateLimiter(window_seconds=60.0, clock_fn=lambda: 2000.0)
+    settings = load_settings(
+        env={
+            "APP_ENV": "dev",
+            "APP_BASE_URL": "https://example.onrender.com",
+            "DATABASE_URL": _db_url(),
+            "SESSION_SECRET": "test-session-secret",
+            "IP_HASH_SALT": "test-salt",
+            "TRUSTED_PROXY_HOPS": "1",
+            "RATE_LIMIT_AUTH_PER_MIN": "2",
+        }
+    )
+    client = TestClient(
+        create_app(
+            settings=settings,
+            oauth_client=FakeGitHubOAuthClient(),
+            rate_limiter=limiter,
+        )
+    )
+
+    # Trusted rightmost hop reports HTTPS -> OAuth state cookie must have Secure flag.
+    resp1 = client.get(
+        "/api/v1/auth/github/login",
+        headers={
+            "X-Forwarded-For": "198.51.100.99, 203.0.113.10",
+            "X-Forwarded-Proto": "http, https",
+        },
+        follow_redirects=False,
+    )
+    assert resp1.status_code == 302
+    assert "Secure" in resp1.headers.get("set-cookie", "")
+
+    # Spoofing a different leftmost IP/proto must still share the trusted 203.0.113.10 bucket.
+    resp2 = client.get(
+        "/api/v1/auth/github/login",
+        headers={
+            "X-Forwarded-For": "8.8.8.8, 203.0.113.10",
+            "X-Forwarded-Proto": "https, http",
+        },
+        follow_redirects=False,
+    )
+    assert resp2.status_code == 302
+    assert "Secure" not in resp2.headers.get("set-cookie", "")
+
+    # Third request (spoofing yet another leftmost IP) is still blocked by the real IP's limit.
+    throttled = client.get(
+        "/api/v1/auth/github/login",
+        headers={"X-Forwarded-For": "4.4.4.4, 203.0.113.10"},
+        follow_redirects=False,
+    )
+    assert throttled.status_code == 429
+    assert throttled.json()["error"]["code"] == "rate_limited"
