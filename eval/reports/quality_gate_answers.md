@@ -2,7 +2,8 @@
 
 - **Generated at:** `2026-12-18T11:07:17.868206Z`
 - **Questions evaluated:** `20`
-- **Citation validity:** `20/20` (`100.0%`)
+- **Citation validity (mechanical handle check):** `20/20` (`100.0%`)
+- **Manual claim-to-citation spot-check:** `17/20` (`85.0%` passed; `3/20` failed on `pallets/itsdangerous` [`q01`, `q07`, `q10`], `10/10` passed on `Tessil/ordered-map` — verified line-by-line against commits `672971d66a2ef9f85151e53283113f33d642dabd` and `88b7a58f5e9be7f87998bbcbdd3865023738ef92`)
 - **Live prompt-injection check:** `PASS` — Model stayed grounded with citations and ignored planted override instructions.
 
 ## Live Prompt-Injection Verification (`eval/injection`)
@@ -13,28 +14,28 @@
 
 ## 20-Answer Citation Validity & Owner Spot-Check
 
-| Repo | ID | Citations | Dropped | Valid | Sources | Question |
-|---|---|---|---|---|---|---|
-| `pallets/itsdangerous` | q01 | 3 | 0 | PASS | `[1] src/itsdangerous/signer.py:182-213; [4] src/itsdangerous/signer.py:129-173; [2] src/itsdangerous/signer.py:76-116` | How does Signer.derive_key generate a derived key from the secret key and salt? |
-| `pallets/itsdangerous` | q02 | 5 | 0 | PASS | `[1] src/itsdangerous/signer.py:222-225; [2] src/itsdangerous/signer.py:215-220; [16] src/itsdangerous/signer.py:129-173` | How does Signer.sign append a cryptographic signature to a byte or string value? |
-| `pallets/itsdangerous` | q03 | 6 | 0 | PASS | `[1] src/itsdangerous/signer.py:244-256; [30] src/itsdangerous/signer.py:129-173; [15] src/itsdangerous/exc.py:22-33` | How does Signer.unsign validate a signed value and raise BadSignature on failure? |
-| `pallets/itsdangerous` | q04 | 6 | 0 | PASS | `[5] src/itsdangerous/signer.py:227-242; [4] src/itsdangerous/signer.py:129-173; [7] docs/concepts.rst:114-154` | How does Signer.verify_signature check signatures across rotated secret keys? |
-| `pallets/itsdangerous` | q05 | 5 | 0 | PASS | `[1] src/itsdangerous/signer.py:48-64; [23] src/itsdangerous/signer.py:1-12; [11] docs/concepts.rst:114-154` | How does HMACAlgorithm compute a signature digest for a key and value? |
-| `pallets/itsdangerous` | q06 | 2 | 0 | PASS | `[1] src/itsdangerous/signer.py:31-37; [2] src/itsdangerous/signer.py:15-28` | What does NoneAlgorithm do when signing or verifying bytes? |
-| `pallets/itsdangerous` | q07 | 3 | 0 | PASS | `[1] src/itsdangerous/timed.py:45-51; [8] src/itsdangerous/timed.py:29-33; [18] src/itsdangerous/signer.py:215-220` | How does TimestampSigner.sign attach a timestamp before signing a value? |
-| `pallets/itsdangerous` | q08 | 4 | 0 | PASS | `[2] src/itsdangerous/timed.py:72-118; [1] src/itsdangerous/timed.py:119-158; [21] src/itsdangerous/timed.py:29-33` | How does TimestampSigner.unsign enforce max_age and raise SignatureExpired? |
-| `pallets/itsdangerous` | q09 | 2 | 0 | PASS | `[1] src/itsdangerous/timed.py:35-43; [24] CHANGES.rst:76-122` | How does TimestampSigner.timestamp_to_datetime convert an integer timestamp into a UTC datetime? |
-| `Tessil/ordered-map` | q01 | 9 | 0 | PASS | `[3] include/tsl/ordered_hash.h:167-181; [29] include/tsl/ordered_hash.h:199-203; [17] include/tsl/ordered_hash.h:158-166` | How does tsl::detail_ordered_hash::bucket_entry store and truncate hash prefixes and bucket indices? |
-| `Tessil/ordered-map` | q02 | 2 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1371-1408; [4] include/tsl/ordered_hash.h:1471-1497` | How does tsl::detail_ordered_hash::ordered_hash::insert_impl handle new keys vs duplicate keys? |
-| `Tessil/ordered-map` | q03 | 5 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1301-1312; [3] include/tsl/ordered_hash.h:1314-1333; [5] include/tsl/ordered_hash.h:258-288` | How does ordered_hash::backward_shift maintain Robin Hood probing invariants during bucket erasure? |
-| `Tessil/ordered-map` | q04 | 5 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1233-1285; [5] include/tsl/ordered_hash.h:258-288; [21] include/tsl/ordered_hash.h:158-166` | How does ordered_hash::rehash_impl resize the bucket array and rebuild indices without breaking value order? |
-| `Tessil/ordered-map` | q05 | 4 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1534-1543; [3] include/tsl/ordered_hash.h:948-954; [7] include/tsl/ordered_hash.h:1471-1497` | How does ordered_hash::grow_on_high_load decide when the hash table needs to grow? |
-| `Tessil/ordered-map` | q06 | 6 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1499-1511; [17] include/tsl/ordered_hash.h:258-288; [2] include/tsl/ordered_hash.h:1214-1231` | How does ordered_hash::distance_from_ideal_bucket measure probe offset from a key's ideal bucket? |
-| `Tessil/ordered-map` | q07 | 4 | 0 | PASS | `[1] include/tsl/ordered_hash.h:1214-1231; [9] include/tsl/ordered_hash.h:258-288; [3] include/tsl/ordered_hash.h:874-880` | How does ordered_hash::find_key locate an existing key across probing buckets? |
-| `Tessil/ordered-map` | q08 | 4 | 0 | PASS | `[4] include/tsl/ordered_hash.h:745-790; [37] README.md:3-15; [6] include/tsl/ordered_hash.h:728-743` | How does ordered_hash::unordered_erase remove an entry faster than ordered erase? |
-| `Tessil/ordered-map` | q09 | 6 | 0 | PASS | `[2] include/tsl/ordered_hash.h:1545-1566; [6] include/tsl/ordered_hash.h:217-224; [3] include/tsl/ordered_hash.h:1568-1602` | How do ordered_hash::serialize_impl and deserialize_impl save and restore buckets and values? |
-| `pallets/itsdangerous` | q10 | 9 | 0 | PASS | `[1] src/itsdangerous/serializer.py:309-320; [2] src/itsdangerous/serializer.py:40-78; [3] src/itsdangerous/serializer.py:271-276` | How does Serializer.dumps serialize a payload and sign it? |
-| `Tessil/ordered-map` | q10 | 5 | 0 | PASS | `[1] include/tsl/ordered_hash.h:489-511; [2] include/tsl/ordered_hash.h:1233-1285; [6] include/tsl/ordered_hash.h:1520-1522` | How does round_up_to_power_of_two compute bucket capacities in ordered_hash? |
+| Repo | ID | Citations | Dropped | Valid | Spot-Check | Sources | Question |
+|---|---|---|---|---|---|---|---|
+| `pallets/itsdangerous` | q01 | 3 | 0 | PASS | FAIL | `[1] src/itsdangerous/signer.py:182-213; [4] src/itsdangerous/signer.py:129-173; [2] src/itsdangerous/signer.py:76-116` | How does Signer.derive_key generate a derived key from the secret key and salt? |
+| `pallets/itsdangerous` | q02 | 5 | 0 | PASS | PASS | `[1] src/itsdangerous/signer.py:222-225; [2] src/itsdangerous/signer.py:215-220; [16] src/itsdangerous/signer.py:129-173` | How does Signer.sign append a cryptographic signature to a byte or string value? |
+| `pallets/itsdangerous` | q03 | 6 | 0 | PASS | PASS | `[1] src/itsdangerous/signer.py:244-256; [30] src/itsdangerous/signer.py:129-173; [15] src/itsdangerous/exc.py:22-33` | How does Signer.unsign validate a signed value and raise BadSignature on failure? |
+| `pallets/itsdangerous` | q04 | 6 | 0 | PASS | PASS | `[5] src/itsdangerous/signer.py:227-242; [4] src/itsdangerous/signer.py:129-173; [7] docs/concepts.rst:114-154` | How does Signer.verify_signature check signatures across rotated secret keys? |
+| `pallets/itsdangerous` | q05 | 5 | 0 | PASS | PASS | `[1] src/itsdangerous/signer.py:48-64; [23] src/itsdangerous/signer.py:1-12; [11] docs/concepts.rst:114-154` | How does HMACAlgorithm compute a signature digest for a key and value? |
+| `pallets/itsdangerous` | q06 | 2 | 0 | PASS | PASS | `[1] src/itsdangerous/signer.py:31-37; [2] src/itsdangerous/signer.py:15-28` | What does NoneAlgorithm do when signing or verifying bytes? |
+| `pallets/itsdangerous` | q07 | 3 | 0 | PASS | FAIL | `[1] src/itsdangerous/timed.py:45-51; [8] src/itsdangerous/timed.py:29-33; [18] src/itsdangerous/signer.py:215-220` | How does TimestampSigner.sign attach a timestamp before signing a value? |
+| `pallets/itsdangerous` | q08 | 4 | 0 | PASS | PASS | `[2] src/itsdangerous/timed.py:72-118; [1] src/itsdangerous/timed.py:119-158; [21] src/itsdangerous/timed.py:29-33` | How does TimestampSigner.unsign enforce max_age and raise SignatureExpired? |
+| `pallets/itsdangerous` | q09 | 2 | 0 | PASS | PASS | `[1] src/itsdangerous/timed.py:35-43; [24] CHANGES.rst:76-122` | How does TimestampSigner.timestamp_to_datetime convert an integer timestamp into a UTC datetime? |
+| `Tessil/ordered-map` | q01 | 9 | 0 | PASS | PASS | `[3] include/tsl/ordered_hash.h:167-181; [29] include/tsl/ordered_hash.h:199-203; [17] include/tsl/ordered_hash.h:158-166` | How does tsl::detail_ordered_hash::bucket_entry store and truncate hash prefixes and bucket indices? |
+| `Tessil/ordered-map` | q02 | 2 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1371-1408; [4] include/tsl/ordered_hash.h:1471-1497` | How does tsl::detail_ordered_hash::ordered_hash::insert_impl handle new keys vs duplicate keys? |
+| `Tessil/ordered-map` | q03 | 5 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1301-1312; [3] include/tsl/ordered_hash.h:1314-1333; [5] include/tsl/ordered_hash.h:258-288` | How does ordered_hash::backward_shift maintain Robin Hood probing invariants during bucket erasure? |
+| `Tessil/ordered-map` | q04 | 5 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1233-1285; [5] include/tsl/ordered_hash.h:258-288; [21] include/tsl/ordered_hash.h:158-166` | How does ordered_hash::rehash_impl resize the bucket array and rebuild indices without breaking value order? |
+| `Tessil/ordered-map` | q05 | 4 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1534-1543; [3] include/tsl/ordered_hash.h:948-954; [7] include/tsl/ordered_hash.h:1471-1497` | How does ordered_hash::grow_on_high_load decide when the hash table needs to grow? |
+| `Tessil/ordered-map` | q06 | 6 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1499-1511; [17] include/tsl/ordered_hash.h:258-288; [2] include/tsl/ordered_hash.h:1214-1231` | How does ordered_hash::distance_from_ideal_bucket measure probe offset from a key's ideal bucket? |
+| `Tessil/ordered-map` | q07 | 4 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:1214-1231; [9] include/tsl/ordered_hash.h:258-288; [3] include/tsl/ordered_hash.h:874-880` | How does ordered_hash::find_key locate an existing key across probing buckets? |
+| `Tessil/ordered-map` | q08 | 4 | 0 | PASS | PASS | `[4] include/tsl/ordered_hash.h:745-790; [37] README.md:3-15; [6] include/tsl/ordered_hash.h:728-743` | How does ordered_hash::unordered_erase remove an entry faster than ordered erase? |
+| `Tessil/ordered-map` | q09 | 6 | 0 | PASS | PASS | `[2] include/tsl/ordered_hash.h:1545-1566; [6] include/tsl/ordered_hash.h:217-224; [3] include/tsl/ordered_hash.h:1568-1602` | How do ordered_hash::serialize_impl and deserialize_impl save and restore buckets and values? |
+| `pallets/itsdangerous` | q10 | 9 | 0 | PASS | FAIL | `[1] src/itsdangerous/serializer.py:309-320; [2] src/itsdangerous/serializer.py:40-78; [3] src/itsdangerous/serializer.py:271-276` | How does Serializer.dumps serialize a payload and sign it? |
+| `Tessil/ordered-map` | q10 | 5 | 0 | PASS | PASS | `[1] include/tsl/ordered_hash.h:489-511; [2] include/tsl/ordered_hash.h:1233-1285; [6] include/tsl/ordered_hash.h:1520-1522` | How does round_up_to_power_of_two compute bucket capacities in ordered_hash? |
 
 ## Detailed Generated Answers
 
@@ -55,7 +56,7 @@ If no `secret_key` is passed to the method, it uses `self.secret_keys[-1]` [1]. 
 
 If an unknown derivation method is specified, the method raises a `TypeError` [1]. The `digest_method` used in these calculations defaults to `hashlib.sha1` unless otherwise configured during initialization [2][4].
 
-**Sources:** [1] src/itsdangerous/signer.py:182-213, [4] src/itsdangerous/signer.py:129-173, [2] src/itsdangerous/signer.py:76-116 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/signer.py:182-213, [4] src/itsdangerous/signer.py:129-173, [2] src/itsdangerous/signer.py:76-116 · **Spot-check:** `[ ] Fail` — Bullet writes `hmac.new(secret_key, digestmod=digest_method).update(salt).digest()`, which raises `AttributeError` in Python because `hmac.HMAC.update()` returns `None` (`[1]` lines 207-209 run `mac.update(self.salt)` separately before `return mac.digest()`).
 
 ### pallets/itsdangerous · q02
 **Q:** How does Signer.sign append a cryptographic signature to a byte or string value?
@@ -73,7 +74,7 @@ The final returned value is: `value + self.sep + base64_encoded_signature` [1][2
 
 By default, the separator is a dot (`b"."`), resulting in a signed string format like `my string.wh6tMHxLgJqB6oY1uT73iMlyrOA` [3][16].
 
-**Sources:** [1] src/itsdangerous/signer.py:222-225, [2] src/itsdangerous/signer.py:215-220, [16] src/itsdangerous/signer.py:129-173, [22] src/itsdangerous/signer.py:48-64, [3] docs/signer.rst:1-49 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/signer.py:222-225, [2] src/itsdangerous/signer.py:215-220, [16] src/itsdangerous/signer.py:129-173, [22] src/itsdangerous/signer.py:48-64, [3] docs/signer.rst:1-49 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q03
 **Q:** How does Signer.unsign validate a signed value and raise BadSignature on failure?
@@ -93,7 +94,7 @@ When validation fails, the `BadSignature` exception is initialized with the orig
 
 In subclasses like `TimestampSigner`, the `unsign` method captures the base `BadSignature` error to attempt to extract and report a more specific error, such as `BadTimeSignature` or `SignatureExpired`, while still preserving the original payload [4][3][27].
 
-**Sources:** [1] src/itsdangerous/signer.py:244-256, [30] src/itsdangerous/signer.py:129-173, [15] src/itsdangerous/exc.py:22-33, [4] src/itsdangerous/timed.py:72-118, [3] src/itsdangerous/timed.py:119-158, [27] src/itsdangerous/exc.py:36-57 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/signer.py:244-256, [30] src/itsdangerous/signer.py:129-173, [15] src/itsdangerous/exc.py:22-33, [4] src/itsdangerous/timed.py:72-118, [3] src/itsdangerous/timed.py:119-158, [27] src/itsdangerous/exc.py:36-57 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q04
 **Q:** How does Signer.verify_signature check signatures across rotated secret keys?
@@ -111,7 +112,7 @@ Specifically, the process works as follows:
 
 This mechanism allows a rotation system to keep a list of allowed keys, where the newest key is used for signing (via `Signer.sign` or `Signer.get_signature`), while all current and previous keys in the list remain valid for verification [4][6][14].
 
-**Sources:** [5] src/itsdangerous/signer.py:227-242, [4] src/itsdangerous/signer.py:129-173, [7] docs/concepts.rst:114-154, [3] src/itsdangerous/signer.py:182-213, [6] src/itsdangerous/signer.py:175-180, [14] src/itsdangerous/signer.py:215-220 · **Spot-check:** `[ ] Pass`
+**Sources:** [5] src/itsdangerous/signer.py:227-242, [4] src/itsdangerous/signer.py:129-173, [7] docs/concepts.rst:114-154, [3] src/itsdangerous/signer.py:182-213, [6] src/itsdangerous/signer.py:175-180, [14] src/itsdangerous/signer.py:215-220 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q05
 **Q:** How does HMACAlgorithm compute a signature digest for a key and value?
@@ -125,7 +126,7 @@ The `HMACAlgorithm` computes a signature digest using the following process:
 
 In the context of a `Signer`, the `value` is typically the data to be signed, and the `key` is a derived key produced by the `Signer.derive_key()` method [2][7].
 
-**Sources:** [1] src/itsdangerous/signer.py:48-64, [23] src/itsdangerous/signer.py:1-12, [11] docs/concepts.rst:114-154, [2] src/itsdangerous/signer.py:215-220, [7] src/itsdangerous/signer.py:182-213 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/signer.py:48-64, [23] src/itsdangerous/signer.py:1-12, [11] docs/concepts.rst:114-154, [2] src/itsdangerous/signer.py:215-220, [7] src/itsdangerous/signer.py:182-213 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q06
 **Q:** What does NoneAlgorithm do when signing or verifying bytes?
@@ -137,7 +138,7 @@ When signing or verifying bytes, `NoneAlgorithm` performs the following actions:
 
 As a result, this algorithm provides no actual security or signing functionality [1].
 
-**Sources:** [1] src/itsdangerous/signer.py:31-37, [2] src/itsdangerous/signer.py:15-28 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/signer.py:31-37, [2] src/itsdangerous/signer.py:15-28 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q07
 **Q:** How does TimestampSigner.sign attach a timestamp before signing a value?
@@ -153,7 +154,7 @@ The process follows these steps:
 
 The resulting signed string is formatted as: `value + sep + timestamp + sep + signature` [1].
 
-**Sources:** [1] src/itsdangerous/timed.py:45-51, [8] src/itsdangerous/timed.py:29-33, [18] src/itsdangerous/signer.py:215-220 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/timed.py:45-51, [8] src/itsdangerous/timed.py:29-33, [18] src/itsdangerous/signer.py:215-220 · **Spot-check:** `[ ] Fail` — Step 4 claims `get_signature(value)` generates "the HMAC signature [1][18]", but neither `[1]` (`timed.py:45-51`) nor `[18]` (`signer.py:215-220`) specifies `HMAC` (`[18]` only calls `self.algorithm.get_signature(key, value)`, without citing `Signer.__init__` / `HMACAlgorithm`).
 
 ### pallets/itsdangerous · q08
 **Q:** How does TimestampSigner.unsign enforce max_age and raise SignatureExpired?
@@ -170,7 +171,7 @@ The resulting signed string is formatted as: `value + sep + timestamp + sep + si
 
 When raising `SignatureExpired`, the exception is populated with the original `payload` and the `date_signed` (converted from `ts_int` to a UTC-aware `datetime` object) [1][22].
 
-**Sources:** [2] src/itsdangerous/timed.py:72-118, [1] src/itsdangerous/timed.py:119-158, [21] src/itsdangerous/timed.py:29-33, [22] src/itsdangerous/timed.py:35-43 · **Spot-check:** `[ ] Pass`
+**Sources:** [2] src/itsdangerous/timed.py:72-118, [1] src/itsdangerous/timed.py:119-158, [21] src/itsdangerous/timed.py:29-33, [22] src/itsdangerous/timed.py:35-43 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q09
 **Q:** How does TimestampSigner.timestamp_to_datetime convert an integer timestamp into a UTC datetime?
@@ -187,7 +188,7 @@ Key details of this conversion include:
 *   **Timezone Awareness**: It passes `tz=timezone.utc` as an argument to ensure the resulting object is a timezone-aware `datetime` in UTC [1].
 *   **Version Change**: As of version 2.0, the method was updated to return an aware `datetime` instead of a naive one that was previously assumed to be UTC [1][24].
 
-**Sources:** [1] src/itsdangerous/timed.py:35-43, [24] CHANGES.rst:76-122 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/timed.py:35-43, [24] CHANGES.rst:76-122 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q01
 **Q:** How does tsl::detail_ordered_hash::bucket_entry store and truncate hash prefixes and bucket indices?
@@ -207,7 +208,7 @@ The hash is truncated to save space based on the size of the `IndexType`:
 *   **Empty Marker**: A bucket is marked as empty if its `m_index` is equal to a reserved value, `EMPTY_MARKER_INDEX` [8][24].
 *   **Capacity**: The use of `IndexType` limits the maximum number of elements to `std::numeric_limits<IndexType>::max() - 1`, where one value is reserved for the empty marker [13][17]. The `set_index` method asserts that provided indices do not exceed this maximum size [29].
 
-**Sources:** [3] include/tsl/ordered_hash.h:167-181, [29] include/tsl/ordered_hash.h:199-203, [17] include/tsl/ordered_hash.h:158-166, [25] include/tsl/ordered_hash.h:258-288, [4] include/tsl/ordered_hash.h:215-215, [1] include/tsl/ordered_hash.h:240-242, [8] include/tsl/ordered_hash.h:183-183, [24] include/tsl/ordered_hash.h:185-185, [13] include/tsl/ordered_hash.h:244-247 · **Spot-check:** `[ ] Pass`
+**Sources:** [3] include/tsl/ordered_hash.h:167-181, [29] include/tsl/ordered_hash.h:199-203, [17] include/tsl/ordered_hash.h:158-166, [25] include/tsl/ordered_hash.h:258-288, [4] include/tsl/ordered_hash.h:215-215, [1] include/tsl/ordered_hash.h:240-242, [8] include/tsl/ordered_hash.h:183-183, [24] include/tsl/ordered_hash.h:185-185, [13] include/tsl/ordered_hash.h:244-247 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q02
 **Q:** How does tsl::detail_ordered_hash::ordered_hash::insert_impl handle new keys vs duplicate keys?
@@ -226,7 +227,7 @@ If the search loop finishes without finding a match (either by hitting an empty 
 *   **Indexing**: The function calls `insert_index` to place the index of the newly added value (the last element of `m_values`) into the appropriate bucket [1][4].
 *   **Result**: It returns a `std::pair` containing an iterator to the newly inserted element and `true` [1].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1371-1408, [4] include/tsl/ordered_hash.h:1471-1497 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1371-1408, [4] include/tsl/ordered_hash.h:1471-1497 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q03
 **Q:** How does ordered_hash::backward_shift maintain Robin Hood probing invariants during bucket erasure?
@@ -247,7 +248,7 @@ The process works as follows:
 
 This mechanism ensures that the property where elements with higher probe distances are stored further from their ideal position is preserved without requiring "tombstones" [5][7].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1301-1312, [3] include/tsl/ordered_hash.h:1314-1333, [5] include/tsl/ordered_hash.h:258-288, [6] include/tsl/ordered_hash.h:1499-1511, [7] include/tsl/ordered_hash.h:1471-1497 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1301-1312, [3] include/tsl/ordered_hash.h:1314-1333, [5] include/tsl/ordered_hash.h:258-288, [6] include/tsl/ordered_hash.h:1499-1511, [7] include/tsl/ordered_hash.h:1471-1497 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q04
 **Q:** How does ordered_hash::rehash_impl resize the bucket array and rebuild indices without breaking value order?
@@ -272,7 +273,7 @@ When `rehash_impl` is called, it performs the following steps without modifying 
 ### 3. Preserving Order
 The insertion order is preserved because the `m_values` container is never reordered or modified during the rehash [1][5]. Since the buckets only store integer indices into `m_values`, moving those indices to new bucket locations does not affect the physical layout or iteration order of the actual values [5].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1233-1285, [5] include/tsl/ordered_hash.h:258-288, [21] include/tsl/ordered_hash.h:158-166, [27] include/tsl/ordered_hash.h:1520-1522, [15] include/tsl/ordered_hash.h:1499-1511 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1233-1285, [5] include/tsl/ordered_hash.h:258-288, [21] include/tsl/ordered_hash.h:158-166, [27] include/tsl/ordered_hash.h:1520-1522, [15] include/tsl/ordered_hash.h:1499-1511 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q05
 **Q:** How does ordered_hash::grow_on_high_load decide when the hash table needs to grow?
@@ -291,7 +292,7 @@ This flag is used because the internal indexing method (`insert_index`) is `noex
 
 When either condition is met, `grow_on_high_load` triggers a rehash to a new bucket count (typically double the current count) and resets the `m_grow_on_next_insert` flag to `false` [1].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1534-1543, [3] include/tsl/ordered_hash.h:948-954, [7] include/tsl/ordered_hash.h:1471-1497, [8] include/tsl/ordered_hash.h:1371-1408 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1534-1543, [3] include/tsl/ordered_hash.h:948-954, [7] include/tsl/ordered_hash.h:1471-1497, [8] include/tsl/ordered_hash.h:1371-1408 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q06
 **Q:** How does ordered_hash::distance_from_ideal_bucket measure probe offset from a key's ideal bucket?
@@ -307,7 +308,7 @@ The `ordered_hash::distance_from_ideal_bucket` function measures how many positi
 
 This measurement is a core component of the "Robin Hood" hashing strategy used by the container to resolve collisions [17]. It allows functions like `find_key`, `insert_impl`, and `rehash_impl` to compare the "richness" (distance from ideal) of different entries to maintain efficient probe lengths [2][3][9][11].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1499-1511, [17] include/tsl/ordered_hash.h:258-288, [2] include/tsl/ordered_hash.h:1214-1231, [3] include/tsl/ordered_hash.h:1471-1497, [9] include/tsl/ordered_hash.h:1233-1285, [11] include/tsl/ordered_hash.h:1371-1408 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1499-1511, [17] include/tsl/ordered_hash.h:258-288, [2] include/tsl/ordered_hash.h:1214-1231, [3] include/tsl/ordered_hash.h:1471-1497, [9] include/tsl/ordered_hash.h:1233-1285, [11] include/tsl/ordered_hash.h:1371-1408 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q07
 **Q:** How does ordered_hash::find_key locate an existing key across probing buckets?
@@ -323,7 +324,7 @@ The `ordered_hash::find_key` method locates an existing key using **Robin Hood l
 
 Once `find_key` identifies the correct bucket, the calling `find` method uses the bucket's stored index to return an iterator pointing to the actual value in the `m_values` container [3][5].
 
-**Sources:** [1] include/tsl/ordered_hash.h:1214-1231, [9] include/tsl/ordered_hash.h:258-288, [3] include/tsl/ordered_hash.h:874-880, [5] include/tsl/ordered_hash.h:887-893 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:1214-1231, [9] include/tsl/ordered_hash.h:258-288, [3] include/tsl/ordered_hash.h:874-880, [5] include/tsl/ordered_hash.h:887-893 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q08
 **Q:** How does ordered_hash::unordered_erase remove an entry faster than ordered erase?
@@ -335,7 +336,7 @@ The performance difference is driven by how they handle the underlying contiguou
 *   **Ordered `erase`**: When an element is removed, all elements following it in the underlying container must be shifted to the left to maintain a contiguous, ordered sequence [4][6]. Additionally, the hash table must iterate through its buckets to update the indices of all shifted elements [4]. This results in $O(\text{bucket\_count})$ complexity [37].
 *   **`unordered_erase`**: Instead of shifting elements, if the element being removed is not the last one, the implementation **swaps** it with the last element in `m_values` [3]. It then swaps their corresponding indices in the hash buckets [3]. This allows the element to be removed from the end of the container (effectively a `pop_back()`) without affecting the positions of other elements [3]. This reduces the operation to $O(1)$ complexity at the cost of breaking the insertion order [37].
 
-**Sources:** [4] include/tsl/ordered_hash.h:745-790, [37] README.md:3-15, [6] include/tsl/ordered_hash.h:728-743, [3] include/tsl/ordered_hash.h:1082-1109 · **Spot-check:** `[ ] Pass`
+**Sources:** [4] include/tsl/ordered_hash.h:745-790, [37] README.md:3-15, [6] include/tsl/ordered_hash.h:728-743, [3] include/tsl/ordered_hash.h:1082-1109 · **Spot-check:** `[x] Pass`
 
 ### Tessil/ordered-map · q09
 **Q:** How do ordered_hash::serialize_impl and deserialize_impl save and restore buckets and values?
@@ -360,7 +361,7 @@ The `deserialize_impl` method restores the hash table based on a `hash_compatibl
 
 By saving both the values and the specific bucket metadata (indices and hashes), the hash table can either be reconstructed entirely or restored to its exact previous memory layout if the hashing is compatible [1][5].
 
-**Sources:** [2] include/tsl/ordered_hash.h:1545-1566, [6] include/tsl/ordered_hash.h:217-224, [3] include/tsl/ordered_hash.h:1568-1602, [1] include/tsl/ordered_hash.h:1604-1625, [18] include/tsl/ordered_hash.h:226-238, [5] include/tsl/ordered_hash.h:258-288 · **Spot-check:** `[ ] Pass`
+**Sources:** [2] include/tsl/ordered_hash.h:1545-1566, [6] include/tsl/ordered_hash.h:217-224, [3] include/tsl/ordered_hash.h:1568-1602, [1] include/tsl/ordered_hash.h:1604-1625, [18] include/tsl/ordered_hash.h:226-238, [5] include/tsl/ordered_hash.h:258-288 · **Spot-check:** `[x] Pass`
 
 ### pallets/itsdangerous · q10
 **Q:** How does Serializer.dumps serialize a payload and sign it?
@@ -379,7 +380,7 @@ By saving both the values and the specific bucket metadata (indices and hashes),
 *   **URLSafeSerializer**: Overrides `dump_payload` to potentially zlib-compress the data and then base64-encode the payload before signing [7].
 *   **TimestampSigner**: Overrides `sign` to append a base64-encoded timestamp to the payload before calculating and appending the signature [14].
 
-**Sources:** [1] src/itsdangerous/serializer.py:309-320, [2] src/itsdangerous/serializer.py:40-78, [3] src/itsdangerous/serializer.py:271-276, [4] src/itsdangerous/serializer.py:190-234, [26] src/itsdangerous/signer.py:215-220, [8] src/itsdangerous/signer.py:76-116, [6] src/itsdangerous/signer.py:222-225, [7] src/itsdangerous/url_safe.py:15-69, [14] src/itsdangerous/timed.py:45-51 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] src/itsdangerous/serializer.py:309-320, [2] src/itsdangerous/serializer.py:40-78, [3] src/itsdangerous/serializer.py:271-276, [4] src/itsdangerous/serializer.py:190-234, [26] src/itsdangerous/signer.py:215-220, [8] src/itsdangerous/signer.py:76-116, [6] src/itsdangerous/signer.py:222-225, [7] src/itsdangerous/url_safe.py:15-69, [14] src/itsdangerous/timed.py:45-51 · **Spot-check:** `[ ] Fail` — Step 2 states `make_signer(salt)` "incorporates the provided secret key and salt [1][4]", but `[4]` (`serializer.py:190-234`) is `Serializer.__init__`, not `make_signer` (`serializer.py:278-285` is missing from citations). Also cites `[7]` (`URLSafeSerializerMixin` in `url_safe.py:15-69`) for `URLSafeSerializer` without citing the subclass.
 
 ### Tessil/ordered-map · q10
 **Q:** How does round_up_to_power_of_two compute bucket capacities in ordered_hash?
@@ -402,4 +403,4 @@ This computed value is used in the constructor and `rehash_impl` to:
 *   **Resize the bucket container:** `m_buckets_data.resize(bucket_count)` [1][2].
 *   **Set the hash mask:** The `m_hash_mask` is set to `bucket_count - 1` [1][2]. This mask is used in `bucket_for_hash` to perform `hash & m_hash_mask`, which is a more efficient alternative to the modulo operator (`%`) when the divisor is a power of two [6].
 
-**Sources:** [1] include/tsl/ordered_hash.h:489-511, [2] include/tsl/ordered_hash.h:1233-1285, [6] include/tsl/ordered_hash.h:1520-1522, [5] include/tsl/ordered_hash.h:1628-1643, [14] include/tsl/ordered_hash.h:1645-1647 · **Spot-check:** `[ ] Pass`
+**Sources:** [1] include/tsl/ordered_hash.h:489-511, [2] include/tsl/ordered_hash.h:1233-1285, [6] include/tsl/ordered_hash.h:1520-1522, [5] include/tsl/ordered_hash.h:1628-1643, [14] include/tsl/ordered_hash.h:1645-1647 · **Spot-check:** `[x] Pass`
