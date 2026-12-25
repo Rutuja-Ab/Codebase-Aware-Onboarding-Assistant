@@ -25,6 +25,11 @@ def build_health_router(readiness_check: ReadinessChecker | None = None) -> APIR
         """Liveness check: confirms the API process is running."""
         return HealthResponse(status="ok")
 
+    @router.head("/healthz", response_model=HealthResponse)
+    async def healthz_head() -> HealthResponse:
+        """Liveness HEAD check for uptime monitors without response body."""
+        return await healthz()
+
     @router.get("/readyz", response_model=HealthResponse)
     async def readyz() -> HealthResponse:
         """Readiness check: confirms dependencies are ready without exposing internals."""

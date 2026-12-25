@@ -25,6 +25,15 @@ def test_healthz_returns_ok_and_request_id() -> None:
     assert response.headers["X-Request-ID"]
 
 
+def test_healthz_head_returns_ok_for_uptime_monitors() -> None:
+    client = TestClient(create_app(settings=_test_settings()))
+    response = client.head("/healthz")
+
+    assert response.status_code == 200
+    assert response.content == b""
+    assert response.headers["X-Request-ID"]
+
+
 def test_readyz_returns_ok_when_ready() -> None:
     client = TestClient(create_app(settings=_test_settings(), readiness_check=lambda: True))
     response = client.get("/readyz")

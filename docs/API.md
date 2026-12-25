@@ -163,7 +163,7 @@ The inspector is open on the sample repo so the evaluator journey J6 works witho
 ### 4.7 Operations (unversioned)
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| GET | `/healthz` | P | Liveness: process is up |
+| GET, HEAD | `/healthz` | P | Liveness: process is up (`HEAD` supported for external uptime probes) |
 | GET | `/readyz` | P | Readiness: database reachable, migrations current, embedding dimension matches. Returns only ok / not ok, **no internal detail**. |
 
 **Deliberately absent:** endpoints to edit repos, edit messages, delete conversations, export data, manage users, or list other users' data. None are in the PRD.

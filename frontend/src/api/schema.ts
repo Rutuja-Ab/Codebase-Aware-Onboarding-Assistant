@@ -415,7 +415,11 @@ export interface paths {
         post?: never;
         delete?: never;
         options?: never;
-        head?: never;
+        /**
+         * Healthz Head
+         * @description Liveness HEAD check for uptime monitors without response body.
+         */
+        head: operations["healthz_head_healthz_head"];
         patch?: never;
         trace?: never;
     };
@@ -1918,6 +1922,26 @@ export interface operations {
         };
     };
     healthz_healthz_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    healthz_head_healthz_head: {
         parameters: {
             query?: never;
             header?: never;

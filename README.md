@@ -19,7 +19,7 @@ Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports
 | Live citation validity & prompt-injection (`H7`, `I1`) | **`20/20` (`100.0%`)** valid citation handles (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); **`17/20` (`85.0%`)** passed manual claim-to-citation verification (`3` failed in `pallets/itsdangerous`: `q01`, `q07`, `q10`) |
 | Live SSE streaming (`N1`) & guides (`O1`) | `5/5` SSE streams (`H1`–`H4`, incl. follow-up & `"Insufficient evidence"`) **median TTFT `4.29s`, p95 `6.38s`** (`gemini-3-flash-preview`); 6-section `pallets/itsdangerous` guide generated **`38` cited sources** in `24.57s` |
 | Automated tests & static checks | `169` backend tests (`92` unit, `27` security, `50` Postgres integration), `14` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
-| API contract | `29` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
+| API contract | `30` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
 
 **Read this honestly:** On a compact Python repository (`pallets/itsdangerous`) with a generous `6,000`-token budget, both AST and fixed-size chunking retrieve enough overlapping windows to tie (`15/15`); the difference shows up in mean target line coverage (`100.0%` vs. `81.3%`), tight context budgets (`1,000` tokens: `14/15` vs. `10/15`), and multi-overload C++ code (`Tessil/ordered-map`).
 
