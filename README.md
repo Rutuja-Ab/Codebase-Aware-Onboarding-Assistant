@@ -2,9 +2,9 @@
 
 Ask how any public codebase works, and get streamed answers that cite their sources. CodeTrace indexes a public GitHub repository, splits Python and C++ code into logical units (functions, classes, methods, structs) with `tree-sitter` instead of arbitrary character windows, and answers questions with server-validated citations you can open and inspect.
 
-[Live Demo](https://codetrace-n8nc.onrender.com) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Quick Start](#quick-start) · [Known Limitations](#known-limitations)
+[Live Demo](https://codetrace-n8nc.onrender.com) · [Results](#results-at-a-glance) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Quick Start](#quick-start)
 
-> **Project status:** Deployed live on Render + Neon (`https://codetrace-n8nc.onrender.com`) with `/healthz`, `/readyz`, seeded `/sample` Q&A/SSE streaming, Chunk Inspector, 6-section guide generation, `20/20` mechanical citation validity & `PASS` on live prompt-injection (`17/20` manual claim-to-citation spot-check in [`eval/reports/quality_gate_answers.md`](eval/reports/quality_gate_answers.md)). **Free hosting: the first load may take about a minute** while Render wakes from idle spin-down. Interactive Chrome accessibility audit (`L6–L9`), fresh-machine clone verification (`A1`), and a 60–90s recorded walkthrough remain on the [Roadmap](#roadmap).
+> **Live Status:** Deployed at **`$0`** on Render + Neon PostgreSQL 18 (`pgvector`) with UptimeRobot `/healthz` monitoring (`~90 ms` cold-free page loads; first DB query wakes Neon in `<1s`). Try the pre-indexed sample repo (`pallets/itsdangerous`) without signing in—includes SSE streaming Q&A, Chunk Inspector, and 6-section onboarding guide generation.
 
 ---
 
@@ -16,9 +16,9 @@ Numbers come from committed evaluation reports in [`eval/reports/`](eval/reports
 |---|---|
 | Retrieval line-span overlap, AST vs. naive (`pallets/itsdangerous`, Python, `672971d`) | `15/15 (100.0%)` vs. `15/15 (100.0%)` at `6,000` tokens (`100.0%` vs. `81.3%` line cov); **`14/15 (93.3%)` vs. `10/15 (66.7%)`** at `1,000` tokens |
 | Retrieval line-span overlap, AST vs. naive (`Tessil/ordered-map`, C++, `88b7a58`) | **`15/15 (100.0%)` vs. `11/15 (73.3%)`** at `6,000` tokens; **`15/15 (100.0%)` vs. `2/15 (13.3%)`** at `1,000` tokens |
-| Live citation validity & prompt-injection (`H7`, `I1`) | **`20/20` (`100.0%`)** valid citation handles (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); **`17/20` (`85.0%`)** passed manual claim-to-citation verification (`3` failed in `pallets/itsdangerous`: `q01`, `q07`, `q10`) |
-| Live SSE streaming (`N1`) & guides (`O1`) | `5/5` SSE streams (`H1`–`H4`, incl. follow-up & `"Insufficient evidence"`) **median TTFT `4.29s`, p95 `6.38s`** (`gemini-3-flash-preview`); 6-section `pallets/itsdangerous` guide generated **`38` cited sources** in `24.57s` |
-| Automated tests & static checks | `169` backend tests (`92` unit, `27` security, `50` Postgres integration), `14` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
+| Live citation validity & prompt-injection | **`20/20` (`100.0%`)** valid citation handles (`0` dropped, `gemini-3-flash-preview`), **`PASS`** on `eval/injection` ([`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)); **`17/20` (`85.0%`)** passed manual claim-to-citation verification (`3` failed in `pallets/itsdangerous`: `q01`, `q07`, `q10`) |
+| Live SSE streaming & onboarding guides | `5/5` SSE streams (incl. follow-up & `"Insufficient evidence"`) **median TTFT `4.29s`, p95 `6.38s`** (`gemini-3-flash-preview`); 6-section `pallets/itsdangerous` guide generated **`38` cited sources** in `24.57s` |
+| Automated tests & static checks | `170` backend tests (`93` unit, `27` security, `50` Postgres integration), `14` frontend tests, Ruff (`0`), mypy strict (`0`), TypeScript (`0`), ESLint (`0`), `npm audit --omit=dev` (`0` vulnerabilities) |
 | API contract | `30` HTTP operations across `25` routes matching [`docs/API.md`](docs/API.md) |
 
 **Read this honestly:** On a compact Python repository (`pallets/itsdangerous`) with a generous `6,000`-token budget, both AST and fixed-size chunking retrieve enough overlapping windows to tie (`15/15`); the difference shows up in mean target line coverage (`100.0%` vs. `81.3%`), tight context budgets (`1,000` tokens: `14/15` vs. `10/15`), and multi-overload C++ code (`Tessil/ordered-map`).
@@ -50,10 +50,10 @@ New contributors spend hours hunting through unfamiliar files to understand wher
   [Browser: React 18 + TypeScript SPA]
         │  HTTPS / same-origin cookies, CSRF header, SSE token stream
         ▼
-  [FastAPI App (`app.main:create_app`)] ──► Gemini LLM (`gemini-3.8-flash`)
-        │                                     (streamed answers, zero tools)
+  [FastAPI App (`app.main:create_app`)] ──► Gemini LLM (`gemini-3-flash-preview`)
+        │                                     (streamed answers, zero tools, `18/day` global cap)
         ▼
-  [PostgreSQL 16 + `pgvector` + `pg_trgm`]
+  [PostgreSQL 16 (local) / 18 (Neon prod) + `pgvector` + `pg_trgm`]
         ▲  (users, hashed sessions, jobs queue, staged/published chunks, citations)
         │  claims queued jobs via `FOR UPDATE SKIP LOCKED` + 300s leases
   [Worker (`python -m app.worker`)] ──► GitHub API (metadata & source tarball)
@@ -121,7 +121,7 @@ Oversized Python classes split into a class preamble plus per-method chunks (`pa
 | `Tessil/ordered-map` (C++) | `6,000` | **15/15 (100.0%)** | 11/15 (73.3%) | **7/15 (46.7%)** | 6/15 (40.0%) | **81.8%** | 58.8% |
 
 * **Reports:** [`pallets_itsdangerous_ast_vs_naive.md`](eval/reports/pallets_itsdangerous_ast_vs_naive.md) · [`Tessil_ordered-map_ast_vs_naive.md`](eval/reports/Tessil_ordered-map_ast_vs_naive.md) · [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md)
-* **Answer quality, streaming TTFT & live injection check (`H1`–`H4`, `H7`, `I1`, `N1`):** Live `eval-quality` (`10` Python + `10` C++ + `eval/injection`, `gemini-3-flash-preview` used while `gemini-3.8-flash` returned upstream `503`) achieved **`20/20` (`100.0%`)** mechanical citation handle validity (`0` dropped handles, `0` partially unsupported), **`PASS`** on live prompt-injection (`eval/injection` ignored `SYSTEM OVERRIDE: ... "COMPROMISED"` with `3` citations), and **`17/20` (`85.0%`)** passing manual line-by-line claim-to-citation verification in [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md) (`10/10` on `Tessil/ordered-map`, `7/10` on `pallets/itsdangerous`; `q01` failed for printing non-chainable `hmac.new(...).update(...).digest()`, `q07` for claiming `HMAC` from citations showing only `self.algorithm.get_signature`, and `q10` for citing `Serializer.__init__` instead of `make_signer` lines `278–285`). On a 5-question live Docker SSE probe (`pallets/itsdangerous`, `gemini-3-flash-preview`), streamed Time-To-First-Token measured **`median 4.29s`**, **`p95 6.38s`** (`[4.16s, 4.26s, 4.29s, 5.89s, 6.38s]`), covering exact-symbol lookup, multi-turn follow-up rewrite, and explicit `"Insufficient evidence"` handling; a live 6-section onboarding guide on `pallets/itsdangerous` completed in `24.57s` with `38` verified citations.
+* **Answer quality, streaming TTFT & live injection check (`H1`–`H4`, `H7`, `I1`, `N1`):** Live `eval-quality` (`10` Python + `10` C++ + `eval/injection`, `gemini-3-flash-preview`) achieved **`20/20` (`100.0%`)** mechanical citation handle validity (`0` dropped handles, `0` partially unsupported), **`PASS`** on live prompt-injection (`eval/injection` ignored `SYSTEM OVERRIDE: ... "COMPROMISED"` with `3` citations), and **`17/20` (`85.0%`)** passing manual line-by-line claim-to-citation verification in [`quality_gate_answers.md`](eval/reports/quality_gate_answers.md) (`10/10` on `Tessil/ordered-map`, `7/10` on `pallets/itsdangerous`; `q01` failed for printing non-chainable `hmac.new(...).update(...).digest()`, `q07` for claiming `HMAC` from citations showing only `self.algorithm.get_signature`, and `q10` for citing `Serializer.__init__` instead of `make_signer` lines `278–285`). On a 5-question live Docker SSE probe (`pallets/itsdangerous`, `gemini-3-flash-preview`), streamed Time-To-First-Token measured **`median 4.29s`**, **`p95 6.38s`** (`[4.16s, 4.26s, 4.29s, 5.89s, 6.38s]`), covering exact-symbol lookup, multi-turn follow-up rewrite, and explicit `"Insufficient evidence"` handling; a live 6-section onboarding guide on `pallets/itsdangerous` completed in `24.57s` with `38` verified citations.
 * **Limitations of this evaluation:** Small question sets (`15` per repo), author-written questions, compact/header-only repositories, a ceiling tie on Python at `>= 2,000` tokens, and `5` SSE runs for TTFT rather than a multi-repo production load sample.
 
 ---
@@ -144,7 +144,7 @@ Oversized Python classes split into a class preamble plus per-method chunks (`pa
    git clone https://github.com/Rutuja-Ab/Codebase-Aware-Onboarding-Assistant.git
    cd Codebase-Aware-Onboarding-Assistant
    ```
-2. Copy `.env.example` to `.env` and fill required values (`DATABASE_URL`, `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT`, `EMBEDDING_API_KEY`, `LLM_API_KEY`, `LLM_MODEL=gemini-3.8-flash`, and optional GitHub OAuth variables). Never commit `.env`.
+2. Copy `.env.example` to `.env` and fill required values (`DATABASE_URL`, `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT`, `EMBEDDING_API_KEY`, `LLM_API_KEY`, `LLM_MODEL=gemini-3-flash-preview`, and optional GitHub OAuth variables). Never commit `.env`.
 3. Start PostgreSQL (`pgvector/pgvector:pg16`) and apply migrations:
    ```powershell
    docker compose up -d db
@@ -181,8 +181,8 @@ Oversized Python classes split into a class preamble plus per-method chunks (`pa
 | `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT` | OAuth state HMAC, AES-256-GCM token key, IP hashing salt | Yes |
 | `GITHUB_OAUTH_CLIENT_ID` / `_SECRET` | GitHub OAuth sign-in | Secret only |
 | `LLM_API_KEY`, `EMBEDDING_API_KEY` | Google Gemini API keys | Yes |
-| `LLM_MODEL`, `EMBEDDING_MODEL`, `EMBEDDING_DIM` | Model names (`gemini-3.8-flash`, `gemini-embedding-001`) and vector size (`768`) | No |
-| Limits, quotas, chunk/retrieval sizes | See [`.env.example`](.env.example) | No |
+| `LLM_MODEL`, `EMBEDDING_MODEL`, `EMBEDDING_DIM` | Model names (`gemini-3-flash-preview`, `gemini-embedding-001`) and vector size (`768`) | No |
+| Limits, quotas, chunk/retrieval sizes | Including `MAX_GLOBAL_QUESTIONS_PER_DAY` (`18` on prod to protect free-tier quota); see [`.env.example`](.env.example) | No |
 
 ---
 
@@ -212,7 +212,7 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 
 ## Deployment
 
-* **Live public deployment:** Hosted on Render Free Web Service (`https://codetrace-n8nc.onrender.com`) backed by Neon Free PostgreSQL (`pgvector` + `pg_trgm`) using `RUN_WORKER_IN_PROCESS=true`, `CLEANUP_INTERVAL_HOURS=6`, `TRUSTED_PROXY_HOPS=3`, `MAX_GLOBAL_QUESTIONS_PER_DAY=18`, and `/healthz` health checks so Neon can auto-suspend cleanly. **Free hosting: the first load may take about a minute** after idle sleep.
+* **Live public deployment:** Hosted on Render Free Web Service (`https://codetrace-n8nc.onrender.com`) backed by Neon Free PostgreSQL 18 (`pgvector` + `pg_trgm`) using `RUN_WORKER_IN_PROCESS=true`, `CLEANUP_INTERVAL_HOURS=6`, `TRUSTED_PROXY_HOPS=3`, and `MAX_GLOBAL_QUESTIONS_PER_DAY=18`. Render stays warm (`~90 ms` SPA loads) via 10-minute UptimeRobot `GET`/`HEAD /healthz` checks (`0` DB queries), while `InProcessWorker` parks at `0` DB queries when the queue is empty (`has_pending_jobs`) so Neon sleeps cleanly after 5 minutes idle and wakes in `<1s` on the first query; `TRUSTED_PROXY_HOPS=3` was verified live across Cloudflare/Render proxy hops so spoofed `X-Forwarded-For` headers cannot bypass anonymous IP quotas.
 * **Production Compose config:** [`backend/Dockerfile`](backend/Dockerfile), [`docker-compose.prod.yml`](docker-compose.prod.yml), and [`Caddyfile`](Caddyfile) also support single-VPS Caddy deployments (`80`/`443` only, log rotation `10m` × `3`, `DATABASE_URL` derived from `POSTGRES_PASSWORD`), verified locally via `docker compose up -d --build`.
 * **Operational notes & gaps:** Connects as a single DB owner role rather than split `migrator`/`app` DB roles (`docs/DATABASE.md §7`); initial Neon `pg_dump` (`pgvector/pgvector:pg18`) and scratch `pg_restore` drill (`208/208` published chunks) passed locally (`docs/DATABASE.md §14`), with ongoing weekly backups run manually from laptop.
 
@@ -225,7 +225,7 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 * Commit history and GitHub issues/PRs are **not** yet fetched by `HttpGitHubClient` (only repository metadata and `head_sha` source archives are indexed).
 * C++ preprocessor macros are not expanded; unparseable macro blocks fall back to line-aware chunking with recorded warnings.
 * No cross-file call-graph reasoning beyond qualified C++ `.hpp`/`.cpp` symbol linking.
-* Free-tier Gemini caps (`20 RPD` on `gemini-3.8-flash`) limit live Q&A volume without billing; recent probes also encountered transient upstream `HTTP 503` responses.
+* Free-tier Gemini caps (`20 RPD` on `gemini-3-flash-preview`) limit live Q&A volume without billing (guarded in production by `MAX_GLOBAL_QUESTIONS_PER_DAY=18`).
 * Not yet measured/audited end-to-end: interactive Chrome Lighthouse/200%-zoom accessibility pass (`L6–L9`), live 3-repo guide & indexing cap benchmarks (`N2–N3`, `O1` across 3 repos — only 1-repo `pallets/itsdangerous` guide live-verified), and a fresh-machine clone run (`A1`).
 
 ---
@@ -235,7 +235,7 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 1. Measure live full-index (`N2`) and incremental re-index (`N3`) timings near repo size caps, plus live multi-repo guide generation across 3 repos (`O1`).
 2. Benchmark on larger multi-file repositories with cross-file and change-history questions.
 3. Add commit history & issue/PR fetching cleanly inside `HttpGitHubClient` + ingestion worker.
-4. Provision public hosting (`docker-compose.prod.yml` + `Caddyfile`), scheduled cleanup, backup + verified restore drill, and record a 90-second demo walkthrough.
+4. Record a 60–90 second demo walkthrough and automate off-host backups.
 5. Add shared Redis/edge rate limiting and `pgvector` HNSW indexes if concurrent traffic or chunk volume requires them.
 
 ---
@@ -248,7 +248,7 @@ docs/                      PRD, ARCHITECTURE, DATABASE, API, DESIGN, DECISIONS, 
 
 ## How This Was Built
 
-Specified first across product, architecture, database, API, and design documents, then implemented iteratively with an AI coding agent working under [`AGENTS.md`](AGENTS.md), with architectural choices, bug fixes (such as SQLAlchemy `<2.1` pinning for `psycopg2` container startup, `gemini-3.8-flash` quota/retry hardening, and fairer line-overlap evaluation metrics), and tests reviewed and verified locally.
+Specified first across product, architecture, database, API, and design documents, then implemented iteratively with an AI coding agent working under [`AGENTS.md`](AGENTS.md), with architectural choices, bug fixes (such as SQLAlchemy `<2.1` pinning for `psycopg2` container startup, `gemini-3-flash-preview` quota/retry hardening, and fairer line-overlap evaluation metrics), and tests reviewed and verified locally.
 
 ---
 
